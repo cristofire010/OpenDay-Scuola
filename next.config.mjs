@@ -40,6 +40,7 @@ const nextConfig = {
         source: '/(.*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           // HSTS only makes sense over HTTPS: in development the site is served
           // over plain HTTP on the LAN, so the header is skipped there.

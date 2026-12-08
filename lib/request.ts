@@ -6,8 +6,10 @@ const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/
 
 export async function getClientIp() {
   const h = await headers()
-  const forwarded = h.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || h.get('x-real-ip') || 'unknown'
+  // L'IP affidabile è l'ultimo della catena X-Forwarded-For (aggiunto dal proxy),
+  // non il primo (falsificabile dal client). In sviluppo diretto c'è un solo valore.
+  const forwarded = h.get('x-forwarded-for')?.split(',').map((part) => part.trim()).filter(Boolean)
+  return forwarded?.[forwarded.length - 1] || h.get('x-real-ip')?.trim() || 'unknown'
 }
 
 /** IPv4 della macchina sulla rete locale: serve ai QR inquadrati dai telefoni. */
@@ -48,7 +50,9 @@ export async function getOrigin() {
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
 
   const h = await headers()
-  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000'
+  const rawHost = h.get('x-forwarded-host') ?? h.get('host') ?? 'localhost:3000'
+  // Evita host header injection: accetta solo host validi (dominio/IP con porta).
+  const host = /^[a-z0-9.:-]+$/i.test(rawHost) ? rawHost : 'localhost:3000'
   const forwarded = h.get('x-forwarded-proto')
 
   // Un QR che punta a localhost, sul telefono, apre il telefono stesso:

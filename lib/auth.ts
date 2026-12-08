@@ -25,8 +25,11 @@ function getSessionSecret(): string {
   if (value?.trim() && Buffer.byteLength(value, 'utf8') >= 32) {
     return value
   }
-  // Durante la build di Next.js (o in CI/Cloudflare Pages prima dell'impostazione delle variabili),
-  // forniamo un fallback sicuro di almeno 32 byte per evitare il fallimento della raccolta pagine.
+  // Fallback solo per la build/CI: in produzione il secret deve essere impostato,
+  // altrimenti è impossibile distinguere una sessione legittima da una contraffatta.
+  if (process.env.NODE_ENV === 'production' && process.env.NEXT_PHASE !== 'phase-production-build') {
+    throw new Error('SESSION_SECRET mancante o troppo corto in produzione.')
+  }
   return 'default-temporary-secret-for-build-environment-32bytes-min'
 }
 
