@@ -24,8 +24,15 @@ function localDevOrigins() {
 const nextConfig = {
   // Permette di aprire il dev server dal telefono: rete locale e tunnel HTTPS
   allowedDevOrigins: [...localDevOrigins(), '*.trycloudflare.com', '*.loca.lt'],
+  reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
+  experimental: {
+    optimizePackageImports: ['lucide-react'],
   },
   async headers() {
     return [

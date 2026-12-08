@@ -72,7 +72,10 @@ export function JoinForm({
           id="display-name"
           name="displayName"
           value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value
+            setDisplayName(value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value)
+          }}
           placeholder="Il tuo nome…"
           autoComplete="given-name"
           maxLength={40}

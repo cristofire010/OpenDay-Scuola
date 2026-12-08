@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { asc, desc, eq, inArray } from 'drizzle-orm'
+import { validateGroupRoute, validateGroupTutor } from '@/lib/admin-groups'
 import { guardApi } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { openDayParticipantStations, openDayParticipants, openDayStations } from '@/lib/db/schema'
@@ -96,30 +97,24 @@ export async function POST(request: Request) {
   const rawSize = Number(body.groupSize)
   const groupSize = Number.isInteger(rawSize) && rawSize >= 1 && rawSize <= 6 ? rawSize : 1
 
-  const stationSlugs = Array.isArray(body.stationSlugs)
-    ? body.stationSlugs.filter((s): s is string => typeof s === 'string' && s.length > 0)
-    : []
-
-  if (stationSlugs.length === 0) {
-    return NextResponse.json({ error: 'Seleziona almeno un laboratorio o tappa per il gruppo.' }, { status: 400 })
+  // Tappe duplicate scartate, tappe inesistenti rifiutate, minimo di laboratori rispettato.
+  const route = await validateGroupRoute(body.stationSlugs)
+  if (!route.ok) {
+    return NextResponse.json({ error: route.error }, { status: 400 })
   }
 
-  // Verifica che le stazioni esistano
-  const existingStations = await db
-    .select({ slug: openDayStations.slug, code: openDayStations.stationCode, title: openDayStations.title })
-    .from(openDayStations)
-    .where(inArray(openDayStations.slug, stationSlugs))
-
-  if (existingStations.length === 0) {
-    return NextResponse.json({ error: 'Nessuna delle tappe indicate è valida.' }, { status: 400 })
+  const tutor = await validateGroupTutor(body.tutorName)
+  if (!tutor.ok) {
+    return NextResponse.json({ error: tutor.error }, { status: 400 })
   }
 
-  const validStationSlugs = stationSlugs.filter((slug) => existingStations.some((s) => s.slug === slug))
+  const stations = route.stations
+  const validStationSlugs = stations.map((station) => station.slug)
   const primaryStationSlug = validStationSlugs[0]
 
   const rawStatus = typeof body.status === 'string' ? body.status.trim() : 'assigned'
   const status = ['assigned', 'queued', 'arrived'].includes(rawStatus) ? rawStatus : 'assigned'
-  const tutorName = typeof body.tutorName === 'string' && body.tutorName.trim() ? body.tutorName.trim() : null
+  const tutorName = tutor.tutorName
   const arrivedAt = status === 'arrived' ? new Date() : null
 
   try {
@@ -170,14 +165,7 @@ export async function POST(request: Request) {
         createdAt: participant.createdAt.toISOString(),
         arrivedAt: participant.arrivedAt?.toISOString() ?? null,
         completedAt: participant.completedAt?.toISOString() ?? null,
-        stations: validStationSlugs.map((slug) => {
-          const match = existingStations.find((s) => s.slug === slug)
-          return {
-            slug,
-            code: match?.code ?? slug,
-            title: match?.title ?? slug,
-          }
-        }),
+        stations: stations.map(({ slug, code, title }) => ({ slug, code, title })),
       }
     })
 

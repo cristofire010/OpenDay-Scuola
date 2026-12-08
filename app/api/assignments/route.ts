@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { AssignmentError, createAssignment } from '@/lib/assignments'
+import { MIN_SELECTED_STATIONS } from '@/lib/experiments'
 import { DEVICE_COOKIE_NAME } from '@/lib/device'
 import { rateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/request'
@@ -39,8 +40,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Richiesta non valida.' }, { status: 400 })
   }
 
-  const displayName = typeof body.displayName === 'string'
+  const rawDisplayName = typeof body.displayName === 'string'
     ? body.displayName.trim().replace(/\s+/g, ' ')
+    : ''
+  const displayName = rawDisplayName.length > 0
+    ? rawDisplayName.charAt(0).toUpperCase() + rawDisplayName.slice(1)
     : ''
 
   if (displayName.length > 40 || !NAME_PATTERN.test(displayName)) {
@@ -57,11 +61,14 @@ export async function POST(request: Request) {
 
   if (Array.isArray(rawSelection)) {
     if (
-      rawSelection.length < 1
+      rawSelection.length < MIN_SELECTED_STATIONS
       || rawSelection.some((slug) => typeof slug !== 'string' || !SLUG_PATTERN.test(slug))
       || new Set(rawSelection).size !== rawSelection.length
     ) {
-      return NextResponse.json({ error: 'Scegli almeno una tappa, senza ripeterla.' }, { status: 400 })
+      return NextResponse.json(
+        { error: `Scegli almeno ${MIN_SELECTED_STATIONS} laboratori, senza ripeterli.` },
+        { status: 400 },
+      )
     }
     selectedStationSlugs = rawSelection
   } else if (rawSelection !== null && rawSelection !== undefined) {
@@ -89,7 +96,13 @@ export async function POST(request: Request) {
     return response
   } catch (error) {
     if (error instanceof AssignmentError) {
-      const status = error.code === 'NOT_FOUND' ? 404 : error.code === 'DEVICE_LIMIT' ? 429 : 409
+      const status = error.code === 'INVALID'
+        ? 400
+        : error.code === 'NOT_FOUND'
+          ? 404
+          : error.code === 'DEVICE_LIMIT'
+            ? 429
+            : 409
       return NextResponse.json({ error: error.message, code: error.code }, { status })
     }
 

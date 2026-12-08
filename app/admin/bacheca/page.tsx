@@ -49,8 +49,7 @@ export default async function BachecaPage() {
         </p>
         <h1 className="display mt-4 text-[clamp(2rem,3.8vw,3.2rem)]">Bacheca</h1>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          Crea e gestisci le comunicazioni che i tutor vedono nella loro area. Solo lo staff può pubblicare: i tutor
-          leggono e basta.
+          Comunicazioni che i tutor leggono nella loro area.
         </p>
 
         <div className="mt-8">

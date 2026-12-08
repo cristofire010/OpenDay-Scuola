@@ -13,6 +13,8 @@ export type TutorAccount = {
   displayName: string
   active: boolean
   lastLoginAt: Date | null
+  /** Ultimo heartbeat dalla pagina tutor (null = mai online). */
+  lastSeenAt: Date | null
   createdAt: Date
 }
 
@@ -29,6 +31,7 @@ const columns = {
   displayName: openDayTutorAccounts.displayName,
   active: openDayTutorAccounts.active,
   lastLoginAt: openDayTutorAccounts.lastLoginAt,
+  lastSeenAt: openDayTutorAccounts.lastSeenAt,
   createdAt: openDayTutorAccounts.createdAt,
 }
 
@@ -131,7 +134,8 @@ export async function updateTutorAccount(id: string, input: UpdateInput): Promis
 
   if (typeof input.active === 'boolean') patch.active = input.active
   if (typeof input.displayName === 'string') {
-    const displayName = input.displayName.trim()
+    const trimmed = input.displayName.trim()
+    const displayName = trimmed.length > 0 ? trimmed.charAt(0).toUpperCase() + trimmed.slice(1) : trimmed
     if (displayName.length < 2 || displayName.length > 80) {
       throw new TutorAccountError('INVALID', 'Inserisci nome e cognome del tutor (2–80 caratteri).')
     }
@@ -156,6 +160,18 @@ export async function updateTutorAccount(id: string, input: UpdateInput): Promis
 
   if (!rows[0]) throw new TutorAccountError('NOT_FOUND', 'Account non trovato.')
   return rows[0]
+}
+
+/** Attiva o disattiva tutti gli account in un colpo solo (pulsante dell'area admin). */
+export async function setAllTutorAccountsActive(active: boolean) {
+  const before = await listTutorAccounts()
+  const changed = before.filter((account) => account.active !== active)
+
+  if (changed.length === 0) return { updated: 0, changedNames: [] as string[] }
+
+  await db.update(openDayTutorAccounts).set({ active })
+
+  return { updated: changed.length, changedNames: changed.map((account) => account.displayName) }
 }
 
 export async function deleteTutorAccount(id: string) {

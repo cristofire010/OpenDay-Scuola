@@ -18,12 +18,12 @@ export function TripEnded({ reason }: { reason: 'completed' | 'missing' }) {
         <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
           {reason === 'completed'
             ? 'Questo gruppo ha già concluso il giro: il biglietto non serve più.'
-            : 'Questo biglietto non è più attivo: non risulta nella bacheca dei gruppi.'}
+            : 'Questo biglietto non è più attivo.'}
         </p>
         <p className="mt-4 text-sm font-bold">Ti riportiamo alla home tra {REDIRECT_SECONDS} secondi.</p>
         <Button nativeButton={false} render={<Link href="/" />} size="lg" className="mt-6 h-12 rounded-md px-6 text-base font-bold">
           <Home aria-hidden="true" />
-          Torna alla home adesso
+          Torna alla home
         </Button>
       </div>
     </main>

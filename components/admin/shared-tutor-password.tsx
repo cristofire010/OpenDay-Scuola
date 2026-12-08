@@ -66,8 +66,7 @@ export function SharedTutorPassword({ initialState }: { initialState: SharedPass
             Password comune dei tutor
           </h2>
           <p className="mt-1 max-w-2xl text-sm leading-snug text-muted-foreground">
-            Se la attivi, ogni tutor attivo può entrare con il proprio nome utente e questa password, senza usare la
-            password personale. È una scelta: puoi tenerla spenta e usare solo le password individuali.
+            Se la attivi, i tutor entrano con il proprio nome utente e questa password al posto di quella personale.
           </p>
         </div>
         <span className="rounded-full border px-3 py-1 text-sm font-bold">

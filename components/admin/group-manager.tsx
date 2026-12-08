@@ -37,6 +37,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { formatScanCode } from '@/lib/scan-codes'
+import { isMandatorySlug, MIN_SELECTED_STATIONS } from '@/lib/experiments'
 import { cn } from '@/lib/utils'
 
 export type ManagedGroup = {
@@ -486,8 +487,11 @@ export function GroupManager({
       setFeedback({ type: 'error', message: 'Inserisci il nome del gruppo.' })
       return
     }
-    if (newSelectedStations.length === 0) {
-      setFeedback({ type: 'error', message: 'Seleziona almeno un laboratorio per il percorso.' })
+    if (newSelectedStations.filter((slug) => !isMandatorySlug(slug)).length < MIN_SELECTED_STATIONS) {
+      setFeedback({
+        type: 'error',
+        message: `Scegli almeno ${MIN_SELECTED_STATIONS} laboratori: la tappa finale non conta.`,
+      })
       return
     }
 
@@ -549,8 +553,11 @@ export function GroupManager({
       setFeedback({ type: 'error', message: 'Il nome del gruppo non può essere vuoto.' })
       return
     }
-    if (editSelectedStations.length === 0) {
-      setFeedback({ type: 'error', message: 'Seleziona almeno una tappa per il percorso.' })
+    if (editSelectedStations.filter((slug) => !isMandatorySlug(slug)).length < MIN_SELECTED_STATIONS) {
+      setFeedback({
+        type: 'error',
+        message: `Scegli almeno ${MIN_SELECTED_STATIONS} laboratori: la tappa finale non conta.`,
+      })
       return
     }
 
@@ -1073,7 +1080,7 @@ export function GroupManager({
               <div className="flex items-baseline justify-between gap-2">
                 <Label>Percorso · tappe</Label>
                 <span className="text-xs font-semibold text-muted-foreground">
-                  {newSelectedStations.length} selezionate
+                  {newSelectedStations.filter((slug) => !isMandatorySlug(slug)).length} laboratori
                 </span>
               </div>
               <StationPicker
@@ -1166,7 +1173,7 @@ export function GroupManager({
               <div className="flex items-baseline justify-between gap-2">
                 <Label>Percorso · tappe</Label>
                 <span className="text-xs font-semibold text-muted-foreground">
-                  {editSelectedStations.length} selezionate
+                  {editSelectedStations.filter((slug) => !isMandatorySlug(slug)).length} laboratori
                 </span>
               </div>
               <StationPicker

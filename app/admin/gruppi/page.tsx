@@ -125,8 +125,7 @@ export default async function GruppiPage() {
         </p>
         <h1 className="display mt-4 text-[clamp(2rem,3.8vw,3.2rem)]">Gestione gruppi</h1>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          Tutti i gruppi dell’Open Day in un unico posto: registra i nuovi arrivi, assegna tutor e percorso, apri i
-          biglietti con QR e chiudi i turni conclusi.
+          Registra i gruppi, assegna tutor e percorso, chiudi i turni.
         </p>
 
         <div className="mt-8">

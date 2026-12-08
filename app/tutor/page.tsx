@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
-import { ScanLine } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { LogoutButton } from '@/components/auth/logout-button'
 import { BulletinBoard } from '@/components/tutor/bulletin-board'
 import { TutorBoard } from '@/components/tutor/tutor-board'
+import { TutorPresence } from '@/components/tutor/tutor-presence'
 import { requireRole } from '@/lib/auth'
 import { getTutorAccount, listTutorAccounts } from '@/lib/tutor-accounts'
 
@@ -41,7 +41,8 @@ export default async function TutorPage() {
       <header className="border-b bg-background/80 backdrop-blur">
         <div className="section-shell flex h-[72px] items-center justify-between gap-4">
           <Brand />
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
+            {identity && <TutorPresence />}
             <LogoutButton />
           </div>
         </div>
@@ -49,13 +50,7 @@ export default async function TutorPage() {
       <main id="main-content" className="section-shell py-8 sm:py-10">
         <h1 className="display text-3xl sm:text-4xl">{identity ? `Ciao, ${identity.name.split(' ')[0]}` : 'Il tuo gruppo'}</h1>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          {identity
-            ? 'Qui trovi i tuoi gruppi con i laboratori del giro. L’arrivo si registra solo scansionando il QR del biglietto.'
-            : 'Scegli il tutor per vedere i suoi gruppi e i laboratori del giro. Gli arrivi si registrano scansionando il QR del biglietto.'}
-        </p>
-        <p className="mt-2 inline-flex items-center gap-2 text-base text-muted-foreground">
-          <ScanLine className="size-4" aria-hidden="true" />
-          La lista si aggiorna da sola ogni pochi secondi.
+          {identity ? 'I tuoi gruppi e le tappe del giro.' : 'Scegli un tutor per vedere i suoi gruppi.'}
         </p>
         <div className="mt-8">
           <TutorBoard tutors={tutors} identity={identity} />

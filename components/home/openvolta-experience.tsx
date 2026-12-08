@@ -5,11 +5,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, ArrowRight, LoaderCircle, Shuffle } from 'lucide-react'
 import { Brand } from '@/components/brand'
+import { VersionFooter } from '@/components/auth/version-footer'
 import { LabList } from '@/components/home/lab-list'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { finalStopExperiment, isMandatorySlug } from '@/lib/experiments'
+import { finalStopExperiment, isMandatorySlug, MIN_SELECTED_STATIONS } from '@/lib/experiments'
 import type { StationAvailability } from '@/lib/open-day-types'
 
 type Stage = 'welcome' | 'map'
@@ -59,7 +60,7 @@ export function OpenVoltaExperience({
     [selectedSlugs, stations],
   )
 
-  const routeIsAvailable = selectedStations.length > 0
+  const routeIsAvailable = selectedStations.length >= MIN_SELECTED_STATIONS
     && selectedStations.every((station) => station.remaining >= groupSize)
 
   const extraNames = useMemo(
@@ -77,9 +78,10 @@ export function OpenVoltaExperience({
   }
 
   function setExtraName(index: number, value: string) {
+    const normalized = value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value
     setNames((current) => {
       const next = [...current]
-      next[index] = value
+      next[index] = normalized
       return next
     })
   }
@@ -155,12 +157,10 @@ export function OpenVoltaExperience({
             <main id="main-content" className="flex flex-1 items-center justify-center py-8">
               <section className="w-full max-w-[620px] rounded-3xl border border-white/40 bg-background/95 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm sm:p-10">
                 <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">
-                  Bentornato, {existingTicket.displayName}
+                  Bentornato, {existingTicket.displayName.charAt(0).toUpperCase() + existingTicket.displayName.slice(1)}
                 </p>
                 <h1 className="display text-[clamp(2.5rem,8vw,5.5rem)]">Hai già un biglietto</h1>
-                <p className="mt-4 max-w-lg text-lg leading-relaxed">
-                  Il tuo biglietto è ancora attivo. Puoi riaprire il giro e ritrovare tutte le tappe assegnate.
-                </p>
+                <p className="mt-4 max-w-lg text-lg leading-relaxed">Il tuo biglietto è ancora attivo.</p>
                 <Button
                   type="button"
                   size="lg"
@@ -177,9 +177,7 @@ export function OpenVoltaExperience({
               <section className="w-full max-w-[620px] rounded-3xl border border-white/40 bg-background/95 p-6 shadow-2xl shadow-black/30 backdrop-blur-sm sm:p-10">
                 <p className="mb-4 text-sm font-bold uppercase tracking-[0.18em] text-muted-foreground">Open day della scuola · laboratori aperti</p>
                 <h1 className="display text-[clamp(2.5rem,8vw,5.5rem)]">OpenVolta ti aspetta</h1>
-                <p className="mt-4 max-w-lg text-lg leading-relaxed">
-                  Scrivi il tuo nome e quante persone siete. Poi scegliete insieme le tappe dall’elenco dei laboratori.
-                </p>
+                <p className="mt-4 max-w-lg text-lg leading-relaxed">Scrivi il tuo nome e quante persone siete.</p>
 
                 <form
                   className="mt-8 flex flex-col gap-5"
@@ -194,20 +192,23 @@ export function OpenVoltaExperience({
                     <Input
                       id="participant-name"
                       value={displayName}
-                      onChange={(event) => setDisplayName(event.target.value)}
+                      onChange={(event) => {
+                        const value = event.target.value
+                        setDisplayName(value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value)
+                      }}
                       placeholder="Il tuo nome"
                       autoComplete="given-name"
                       inputMode="text"
                       maxLength={40}
                       className="h-12 rounded-lg border-input bg-card px-4 text-base"
                     />
-                    <p className="text-sm text-muted-foreground">Basta il nome, non serve creare un account.</p>
+                    <p className="text-sm text-muted-foreground">Non serve un account.</p>
                   </div>
 
                   {groupSize > 1 && (
                     <div className="flex flex-col gap-2">
                       <span className="text-base font-bold">Nomi delle altre persone</span>
-                      <p className="text-sm text-muted-foreground">Scrivete tutti i nomi: servono al tutor per riconoscervi.</p>
+                      <p className="text-sm text-muted-foreground">Servono al tutor per riconoscervi.</p>
                       {Array.from({ length: groupSize - 1 }, (_, index) => (
                         <Input
                           key={index}
@@ -260,7 +261,7 @@ export function OpenVoltaExperience({
             <main id="main-content" className="flex flex-1 flex-col py-5 sm:py-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-background">
                 <div>
-                  <p className="text-base">Ciao, {displayName.trim()}!</p>
+                  <p className="text-base">Ciao, {displayName.trim().charAt(0).toUpperCase() + displayName.trim().slice(1)}!</p>
                   <h1 className="display text-3xl sm:text-4xl">Scegli le tue tappe</h1>
                 </div>
                 <Button
@@ -292,26 +293,25 @@ export function OpenVoltaExperience({
 
                   {selectedStations.length === 0 ? (
                     <p className="mt-5 rounded-lg bg-secondary p-4 text-base leading-snug">
-                      Non sai da dove iniziare? Ci pensa OpenVolta a scegliere una tappa libera per voi.
+                      Lascia fare a OpenVolta: scegliamo noi le tappe libere per voi.
                     </p>
                   ) : (
                     <>
                       <ol className="mt-5 flex flex-col gap-2">
                         {selectedStations.map((station, index) => (
-                          <li key={station.slug} data-line={station.accent} className="flex items-center gap-3 rounded-lg bg-line-soft p-3">
+                          <li key={station.slug} data-line={station.accent} className="flex items-center gap-3 rounded-xl bg-line-soft p-3">
                             <span className="display flex size-10 shrink-0 items-center justify-center rounded-md bg-line text-base text-line-foreground">
                               {station.code}
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block font-bold">{station.title}</span>
-                              <span className="block text-sm text-muted-foreground">{station.room}</span>
                             </span>
                             <span className="text-sm font-bold">{index + 1}</span>
                           </li>
                         ))}
                       </ol>
                       {finalStopExperiment && (
-                        <div data-line={finalStopExperiment.accent} className="mt-2 flex items-center gap-3 rounded-lg border-2 border-dashed border-line/50 bg-line-soft p-3">
+                        <div data-line={finalStopExperiment.accent} className="mt-2 flex items-center gap-3 rounded-xl border-2 border-dashed border-line/50 bg-line-soft p-3">
                           <span className="display flex size-10 shrink-0 items-center justify-center rounded-md bg-line text-base text-line-foreground">
                             {finalStopExperiment.station}
                           </span>
@@ -320,6 +320,12 @@ export function OpenVoltaExperience({
                             <span className="block text-sm text-muted-foreground">Tappa finale, sempre inclusa</span>
                           </span>
                         </div>
+                      )}
+                      {selectedSlugs.length < MIN_SELECTED_STATIONS && (
+                        <p className="mt-3 rounded-lg bg-secondary p-3 text-sm font-semibold leading-snug">
+                          Ne {selectedSlugs.length === 1 ? 'manca' : 'mancano'} ancora{' '}
+                          {MIN_SELECTED_STATIONS - selectedSlugs.length}: la Palestra è già inclusa.
+                        </p>
                       )}
                     </>
                   )}
@@ -363,22 +369,24 @@ export function OpenVoltaExperience({
                         </>
                       )}
                     </Button>
-                    <p className="text-center text-sm text-muted-foreground">
-                      {stationsLoading
-                        ? 'Carico la disponibilità dei laboratori…'
-                        : stationsError
-                          ? stationsError
-                          : stations.length === 0
-                            ? 'Nessun laboratorio è attivo al momento. Chiedi aiuto all’accoglienza.'
-                            : !hasAvailableStation
-                              ? 'Nessun laboratorio può ospitare il vostro gruppo: chiedi aiuto all’accoglienza.'
-                              : 'Il tutor riceve il vostro nome e tutte le tappe scelte.'}
-                    </p>
+                    {(stationsLoading || stationsError || stations.length === 0 || !hasAvailableStation) && (
+                      <p className="text-center text-sm text-muted-foreground">
+                        {stationsLoading
+                          ? 'Carico la disponibilità dei laboratori…'
+                          : stationsError
+                            ? stationsError
+                            : stations.length === 0
+                              ? 'Nessun laboratorio attivo. Chiedi all’accoglienza.'
+                              : 'Nessun laboratorio ha posto per il vostro gruppo.'}
+                      </p>
+                    )}
                   </div>
                 </section>
               </div>
             </main>
           )}
+
+          <VersionFooter />
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { asc, eq, inArray } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
+import { validateGroupRoute, validateGroupTutor } from '@/lib/admin-groups'
 import { promoteQueuedGroups } from '@/lib/assignments'
 import { guardApi } from '@/lib/auth'
 import { db } from '@/lib/db'
@@ -69,11 +70,11 @@ export async function PATCH(
     }
 
     if (body.tutorName !== undefined) {
-      if (body.tutorName === null || body.tutorName === '') {
-        updates.assignedTutorName = null
-      } else if (typeof body.tutorName === 'string') {
-        updates.assignedTutorName = body.tutorName.trim()
+      const tutor = await validateGroupTutor(body.tutorName)
+      if (!tutor.ok) {
+        return NextResponse.json({ error: tutor.error }, { status: 400 })
       }
+      updates.assignedTutorName = tutor.tutorName
     }
 
     if (typeof body.status === 'string') {
@@ -105,22 +106,14 @@ export async function PATCH(
     }
 
     let stationSlugsToUpdate: string[] | null = null
-    if (Array.isArray(body.stationSlugs)) {
-      const slugs = body.stationSlugs.filter((s): s is string => typeof s === 'string' && s.length > 0)
-      if (slugs.length === 0) {
-        return NextResponse.json({ error: 'Il percorso deve comprendere almeno una tappa.' }, { status: 400 })
+    if (body.stationSlugs !== undefined) {
+      // Tappe duplicate scartate, tappe inesistenti rifiutate, minimo di laboratori rispettato.
+      const route = await validateGroupRoute(body.stationSlugs)
+      if (!route.ok) {
+        return NextResponse.json({ error: route.error }, { status: 400 })
       }
 
-      const verified = await db
-        .select({ slug: openDayStations.slug })
-        .from(openDayStations)
-        .where(inArray(openDayStations.slug, slugs))
-
-      if (verified.length === 0) {
-        return NextResponse.json({ error: 'Nessuna tappa valida specificata.' }, { status: 400 })
-      }
-
-      stationSlugsToUpdate = slugs.filter((slug) => verified.some((v) => v.slug === slug))
+      stationSlugsToUpdate = route.stations.map((station) => station.slug)
       updates.assignedStationSlug = stationSlugsToUpdate[0]
     }
 

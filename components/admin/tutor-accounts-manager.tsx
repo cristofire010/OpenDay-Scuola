@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Copy, KeyRound, LoaderCircle, Plus, Trash2, UserRoundCheck, UserRoundX } from 'lucide-react'
+import { Check, Copy, KeyRound, LoaderCircle, Plus, Trash2, UserRoundCheck, UserRoundX, UsersRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -13,7 +13,10 @@ export type TutorAccountView = {
   username: string
   displayName: string
   active: boolean
+  /** Heartbeat recente dalla pagina tutor. */
+  online: boolean
   lastLoginAt: string | null
+  lastSeenAt: string | null
   createdAt: string
 }
 
@@ -59,6 +62,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
   const [error, setError] = useState<string | null>(null)
   const [credentials, setCredentials] = useState<{ username: string; password: string } | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [bulkPending, setBulkPending] = useState(false)
   const [copied, setCopied] = useState(false)
 
   function update<K extends keyof typeof emptyForm>(key: K, value: string) {
@@ -122,6 +126,39 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
     await patchAccount(account.id, { active: !account.active })
   }
 
+  // Un solo interruttore per tutti: comodo quando si apre o si chiude l'evento.
+  async function toggleAllTutors() {
+    const someActive = accounts.some((account) => account.active)
+    const nextActive = !someActive
+
+    if (!nextActive) {
+      const confirmed = window.confirm(
+        'Disattivare tutti i tutor? I loro gruppi tornano in coda o vengono riassegnati ai tutor rimasti.',
+      )
+      if (!confirmed) return
+    }
+
+    setBulkPending(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/admin/tutors/bulk', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: nextActive }),
+      })
+      const result = await response.json() as { error?: string }
+      if (!response.ok) {
+        setError(result.error ?? 'Non siamo riusciti ad aggiornare i tutor.')
+        return
+      }
+      router.refresh()
+    } catch {
+      setError('Controlla la connessione e riprova.')
+    } finally {
+      setBulkPending(false)
+    }
+  }
+
   async function resetPassword(account: TutorAccountView) {
     const password = generatePassword()
     const ok = await patchAccount(account.id, { password })
@@ -170,9 +207,22 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
             <p className="mt-1 text-base text-muted-foreground">
               {accounts.length === 0
                 ? 'Nessun account: creane uno per far entrare i tutor.'
-                : `${accounts.length} account · ${accounts.filter((account) => account.active).length} attivi`}
+                : `${accounts.length} account · ${accounts.filter((account) => account.active).length} attivi · ${accounts.filter((account) => account.active && account.online).length} online`}
             </p>
           </div>
+
+          {accounts.length > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={toggleAllTutors}
+              disabled={bulkPending}
+              className="h-10 rounded-lg"
+            >
+              {bulkPending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <UsersRound aria-hidden="true" />}
+              {accounts.some((account) => account.active) ? 'Disattiva tutti' : 'Riattiva tutti'}
+            </Button>
+          )}
         </div>
 
         {error && (
@@ -199,7 +249,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
         <div className="mt-5 flex flex-col gap-3">
           {accounts.length === 0 && (
             <p className="rounded-xl border border-dashed p-6 text-base text-muted-foreground">
-              Crea il primo account dal modulo qui accanto: il tutor userà nome utente e password per entrare.
+              Crea il primo account dal modulo a fianco.
             </p>
           )}
 
@@ -216,6 +266,9 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
                     <p className="mt-1 truncate text-sm text-muted-foreground">
                       Ultimo accesso: {formatDate(account.lastLoginAt)}
                     </p>
+                    <p className="mt-0.5 truncate text-sm text-muted-foreground">
+                      Ultimo segnale: {formatDate(account.lastSeenAt)}
+                    </p>
                   </div>
                 </div>
 
@@ -223,10 +276,21 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
                   <span
                     className={cn(
                       'rounded-full px-2.5 py-1 text-sm font-bold',
-                      account.active ? 'bg-verde/20 text-foreground' : 'bg-secondary text-muted-foreground',
+                      !account.active
+                        ? 'bg-secondary text-muted-foreground'
+                        : account.online
+                          ? 'bg-verde/20 text-foreground'
+                          : 'bg-arancio/25 text-foreground',
                     )}
+                    title={
+                      !account.active
+                        ? 'Disattivato dalla regia: non riceve gruppi.'
+                        : account.online
+                          ? 'Pagina tutor aperta e connessa: può ricevere gruppi.'
+                          : 'Pagina tutor chiusa o telefono spento: non riceve gruppi.'
+                    }
                   >
-                    {account.active ? 'Attivo' : 'Disattivato'}
+                    {!account.active ? 'Disattivato' : account.online ? 'Online' : 'Offline'}
                   </span>
                   <Button
                     type="button"
@@ -268,7 +332,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
       <section aria-labelledby="new-account-title" className="rounded-2xl border bg-card p-5 shadow-sm lg:sticky lg:top-6">
         <h2 id="new-account-title" className="display-sm text-xl">Nuovo tutor</h2>
         <p className="mt-1 text-sm leading-snug text-muted-foreground">
-          Il nome è quello con cui il tutor accompagna i gruppi: i partecipanti lo vedono sul biglietto.
+          Lo vedono i partecipanti sul biglietto.
         </p>
 
         <form onSubmit={createAccount} className="mt-5 flex flex-col gap-4">

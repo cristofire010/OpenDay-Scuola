@@ -70,7 +70,16 @@ async function main() {
         ],
       )
     }
-    console.log(`✓ ${experiments.length} postazioni caricate`)
+    // Le postazioni non più presenti nell'elenco vengono disattivate (non cancellate:
+    // i biglietti già emessi le referenziano). Così non compaiono più né in home né
+    // fra le tappe assegnabili.
+    const removed = await client.query(
+      `update open_day_stations
+         set active = false
+       where active = true and not (slug = any($1::text[]))`,
+      [experiments.map((e) => e.slug)],
+    )
+    console.log(`✓ ${experiments.length} postazioni caricate${removed.rowCount > 0 ? ` · ${removed.rowCount} disattivate` : ''}`)
   } catch (error) {
     await client.query('rollback').catch(() => {})
     throw error

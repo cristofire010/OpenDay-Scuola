@@ -23,7 +23,7 @@ export default function AssignmentNotFound() {
             <SearchX className="size-7" aria-hidden="true" />
           </span>
           <h1 className="display mt-6 text-3xl">Non troviamo questo biglietto.</h1>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Il biglietto non è più disponibile. Tra pochi secondi verrai reindirizzato alla home.</p>
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Il biglietto non è più disponibile. Ti riportiamo alla home.</p>
           <Button nativeButton={false} render={<Link href="/" />} size="lg" className="mt-7 h-11 rounded-md px-5">
             Torna alla home
             <ArrowRight data-icon="inline-end" aria-hidden="true" />

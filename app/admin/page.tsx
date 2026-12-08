@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { requireRole } from '@/lib/auth'
 import { listTutorAccounts } from '@/lib/tutor-accounts'
 import { getSharedTutorPasswordState } from '@/lib/tutor-settings'
+import { isTutorOnline } from '@/lib/tutor-presence'
 
 export const metadata: Metadata = {
   title: 'Accessi tutor',
@@ -23,7 +24,9 @@ export default async function AdminPage() {
 
   const serialized = accounts.map((account) => ({
     ...account,
+    online: isTutorOnline(account.lastSeenAt),
     lastLoginAt: account.lastLoginAt ? account.lastLoginAt.toISOString() : null,
+    lastSeenAt: account.lastSeenAt ? account.lastSeenAt.toISOString() : null,
     createdAt: account.createdAt.toISOString(),
   }))
 
@@ -57,12 +60,11 @@ export default async function AdminPage() {
         </p>
         <h1 className="display mt-4 text-[clamp(2rem,3.8vw,3.2rem)]">Accessi tutor</h1>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          I tutor sono le persone che accompagnano i gruppi. Ogni tutor entra con nome utente e password: qui puoi
-          creare gli account, cambiare la password, disattivarli o eliminarli.
+          Crea gli account, cambia le password e gestisci chi è in servizio.
         </p>
         <p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground">
           <KeyRound className="size-4" aria-hidden="true" />
-          Questa pagina non è linkata dal sito: aprila digitando “admin” dalla home.
+          Un tutor con la pagina chiusa risulta offline e non riceve gruppi.
         </p>
 
         <div className="mt-8">

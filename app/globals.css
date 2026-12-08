@@ -17,6 +17,14 @@
   --color-viola-foreground: var(--viola-foreground);
   --color-giallo: var(--giallo);
   --color-giallo-foreground: var(--giallo-foreground);
+  --color-turchese: var(--turchese);
+  --color-turchese-foreground: var(--turchese-foreground);
+  --color-rosa: var(--rosa);
+  --color-rosa-foreground: var(--rosa-foreground);
+  --color-rosso: var(--rosso);
+  --color-rosso-foreground: var(--rosso-foreground);
+  --color-inchiostro: var(--inchiostro);
+  --color-inchiostro-foreground: var(--inchiostro-foreground);
   --color-line: var(--line);
   --color-line-foreground: var(--line-fg);
   --color-line-soft: var(--line-soft);
@@ -78,6 +86,14 @@
   --verde-foreground: oklch(0.22 0.06 265);
   --viola: oklch(0.55 0.2 300);
   --viola-foreground: oklch(0.99 0 0);
+  --turchese: oklch(0.52 0.12 200);
+  --turchese-foreground: oklch(0.99 0 0);
+  --rosa: oklch(0.58 0.19 350);
+  --rosa-foreground: oklch(0.99 0 0);
+  --rosso: oklch(0.55 0.2 25);
+  --rosso-foreground: oklch(0.99 0 0);
+  --inchiostro: oklch(0.38 0.05 265);
+  --inchiostro-foreground: oklch(0.99 0 0);
   --giallo: oklch(0.91 0.17 98);
   --giallo-foreground: oklch(0.22 0.06 265);
   --primary: var(--blu);
@@ -115,6 +131,11 @@
 [data-line='arancio'] { --line: var(--arancio); --line-fg: var(--arancio-foreground); --line-soft: oklch(0.95 0.05 60); }
 [data-line='verde'] { --line: var(--verde); --line-fg: var(--verde-foreground); --line-soft: oklch(0.95 0.05 155); }
 [data-line='viola'] { --line: var(--viola); --line-fg: var(--viola-foreground); --line-soft: oklch(0.94 0.05 300); }
+[data-line='turchese'] { --line: var(--turchese); --line-fg: var(--turchese-foreground); --line-soft: oklch(0.94 0.04 200); }
+[data-line='rosa'] { --line: var(--rosa); --line-fg: var(--rosa-foreground); --line-soft: oklch(0.95 0.05 350); }
+[data-line='giallo'] { --line: var(--giallo); --line-fg: var(--giallo-foreground); --line-soft: oklch(0.96 0.06 98); }
+[data-line='rosso'] { --line: var(--rosso); --line-fg: var(--rosso-foreground); --line-soft: oklch(0.95 0.05 25); }
+[data-line='inchiostro'] { --line: var(--inchiostro); --line-fg: var(--inchiostro-foreground); --line-soft: oklch(0.93 0.01 265); }
 
 @layer base {
   * {

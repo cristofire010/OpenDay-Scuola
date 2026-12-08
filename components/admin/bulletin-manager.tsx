@@ -97,7 +97,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
           Nuovo comunicato
         </h2>
         <p className="mt-1 max-w-2xl text-sm leading-snug text-muted-foreground">
-          Il testo compare subito nella bacheca dei tutor. Resta visibile finché non lo elimini da questa pagina.
+          Compare subito nella bacheca dei tutor.
         </p>
 
         <form onSubmit={publish} className="mt-4 flex flex-col gap-2">
@@ -136,7 +136,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
 
         {messages.length === 0 ? (
           <p className="mt-4 rounded-lg border border-dashed p-4 text-base text-muted-foreground">
-            La bacheca è ancora vuota: pubblica il primo comunicato qui sopra.
+            Nessun comunicato.
           </p>
         ) : (
           <ul className="mt-4 flex flex-col gap-3">

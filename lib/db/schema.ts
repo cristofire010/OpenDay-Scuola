@@ -65,6 +65,8 @@ export const openDayTutorAccounts = pgTable('open_day_tutor_accounts', {
   passwordHash: text('password_hash').notNull(),
   active: boolean('active').notNull().default(true),
   lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+  /** Ultimo heartbeat dalla pagina tutor: serve a capire chi è online. */
+  lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 

@@ -50,13 +50,11 @@ export function ArchiveManager({ groups, purgeDays }: { groups: ArchivedGroup[];
   }
 
   return (
-    <section aria-labelledby="archive-title">
+    <section aria-label="Archivio dei turni">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="archive-title" className="display-sm text-2xl">Archivio dei turni</h2>
-          <p className="mt-1 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Qui finiscono i gruppi chiusi dai tutor: i tutor non li vedono più e i loro QR non vengono accettati.
-            Dopo {purgeDays} giorni spariscono da soli; puoi anche eliminarli subito.
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+            I gruppi chiusi dai tutor. Dopo {purgeDays} giorni si eliminano da soli; puoi anche eliminarli prima.
           </p>
         </div>
         {groups.length > 0 && (

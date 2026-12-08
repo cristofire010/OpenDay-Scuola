@@ -3,8 +3,20 @@ import data from './experiments.json'
 /** Dimensione massima di un gruppo. */
 export const GROUP_SIZE = 6
 
-export type ExperimentCategory = 'Luce e suono' | 'Moto' | 'Elettricità' | 'Finale'
-export type ExperimentAccent = 'blu' | 'arancio' | 'verde' | 'viola'
+/** Minimo di laboratori da scegliere per ogni giro: la tappa finale non conta. */
+export const MIN_SELECTED_STATIONS = 4
+
+export type ExperimentCategory = 'Umanistico' | 'Scientifico' | 'Lingue' | 'Tecnologia' | 'Finale'
+export type ExperimentAccent =
+  | 'blu'
+  | 'arancio'
+  | 'verde'
+  | 'viola'
+  | 'turchese'
+  | 'rosa'
+  | 'giallo'
+  | 'rosso'
+  | 'inchiostro'
 
 export type Experiment = {
   slug: string
@@ -33,24 +45,28 @@ export type Experiment = {
 }
 
 /**
- * Le linee del laboratorio: ogni linea ha un colore, un'aula e un cartello a terra.
+ * Le linee del laboratorio: ogni laboratorio ha un colore suo.
  * Se cambi i colori della segnaletica, aggiorna qui e in lib/experiments.json
  * (poi rilancia `pnpm db:setup` per aggiornare il database).
  */
 export type Line = {
   accent: ExperimentAccent
-  letter: 'A' | 'B' | 'C' | 'D'
+  letter: string
   name: string
   colorName: string
   room: string
-  floor: string
 }
 
 export const LINES: Line[] = [
-  { accent: 'blu', letter: 'A', name: 'Linea blu', colorName: 'blu', room: 'Laboratorio Ottica', floor: 'Primo piano' },
-  { accent: 'arancio', letter: 'B', name: 'Linea arancione', colorName: 'arancione', room: 'Laboratorio Meccanica', floor: 'Piano terra' },
-  { accent: 'verde', letter: 'C', name: 'Linea verde', colorName: 'verde', room: 'Aula Onde', floor: 'Primo piano' },
-  { accent: 'viola', letter: 'D', name: 'Linea viola', colorName: 'viola', room: 'Aula Magna', floor: 'Piano terra' },
+  { accent: 'blu', letter: 'A', name: 'Linea blu', colorName: 'blu', room: 'Laboratorio di Fisica' },
+  { accent: 'arancio', letter: 'B', name: 'Linea arancione', colorName: 'arancione', room: 'Aula di Inglese' },
+  { accent: 'verde', letter: 'C', name: 'Linea verde', colorName: 'verde', room: 'Laboratorio di Scienze' },
+  { accent: 'viola', letter: 'D', name: 'Linea viola', colorName: 'viola', room: 'Aula Italiano e Filosofia' },
+  { accent: 'turchese', letter: 'E', name: 'Linea turchese', colorName: 'turchese', room: 'Laboratorio di Informatica' },
+  { accent: 'rosa', letter: 'F', name: 'Linea rosa', colorName: 'rosa', room: 'Aula Visori' },
+  { accent: 'giallo', letter: 'G', name: 'Linea gialla', colorName: 'giallo', room: 'Aula di Matematica' },
+  { accent: 'rosso', letter: 'H', name: 'Linea rossa', colorName: 'rosso', room: 'Aula di Latino' },
+  { accent: 'inchiostro', letter: 'I', name: 'Linea inchiostro', colorName: 'inchiostro', room: 'Palestra' },
 ]
 
 export const experiments = data as Experiment[]

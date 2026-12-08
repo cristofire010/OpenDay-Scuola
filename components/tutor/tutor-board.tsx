@@ -249,8 +249,7 @@ export function TutorBoard({ tutors, identity }: { tutors: TutorOption[]; identi
           Scansiona il QR del biglietto
         </h2>
         <p className="mt-2 max-w-2xl text-base leading-snug">
-          La presenza si registra solo dal biglietto: inquadra il codice con la fotocamera oppure scrivi le otto
-          lettere stampate sotto il QR.
+          Inquadra il QR del biglietto oppure digita il codice.
         </p>
         <Button
           type="button"
@@ -293,7 +292,7 @@ export function TutorBoard({ tutors, identity }: { tutors: TutorOption[]; identi
           {data.groups.length === 0 ? (
             <p className="mt-4 flex items-center gap-2 rounded-xl border border-dashed p-4 text-base text-muted-foreground">
               <UsersRound className="size-5" aria-hidden="true" />
-              Nessun gruppo assegnato: la regia te lo assegna quando arrivano.
+              Nessun gruppo assegnato.
             </p>
           ) : (
             <ul className="mt-4 flex flex-col gap-4">
@@ -339,7 +338,6 @@ export function TutorBoard({ tutors, identity }: { tutors: TutorOption[]; identi
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block font-bold leading-tight">{station.title}</span>
-                              <span className="block text-sm text-muted-foreground">{station.room}</span>
                             </span>
                             <span className="text-sm font-bold tabular-nums">{index + 1}</span>
                           </li>

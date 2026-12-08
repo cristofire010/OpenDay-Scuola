@@ -74,7 +74,7 @@ export function BulletinBoard({ canPublish = false }: BulletinBoardProps) {
         Bacheca delle comunicazioni
       </h2>
       <p className="mt-2 max-w-2xl text-base leading-snug text-muted-foreground">
-        Comunicazioni per il personale: avvisi rapidi, cambi di turno e cose da sapere durante l’apertura.
+        Avvisi della regia per i tutor.
       </p>
 
       {canPublish && (
@@ -113,7 +113,7 @@ export function BulletinBoard({ canPublish = false }: BulletinBoardProps) {
 
       {data && data.messages.length === 0 && (
         <p className="mt-5 rounded-lg border border-dashed p-4 text-base text-muted-foreground">
-          Nessun messaggio: la bacheca è ancora vuota.
+          Nessun messaggio.
         </p>
       )}
 

@@ -201,7 +201,7 @@ export function QrScanner({ onDetected, onClose }: { onDetected: (value: string)
                   </span>
                   <p className="text-base font-bold">Inquadra il QR del biglietto</p>
                   <p className="text-sm leading-snug text-background/80">
-                    La lettura avviene qui nel sito, la foto non viene inviata da nessuna parte.
+                    La foto non lascia il telefono.
                   </p>
                   <Button
                     type="button"

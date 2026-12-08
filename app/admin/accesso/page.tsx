@@ -40,12 +40,11 @@ export default async function AdminAccessPage({ searchParams }: { searchParams: 
             Area riservata
           </p>
           <h1 className="display mt-4 text-3xl sm:text-4xl">Accesso riservato</h1>
-          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">Inserisci la password di accesso.</p>
 
           {!isStaffLoginConfigured() && (
             <p role="alert" className="mt-6 flex gap-3 rounded-xl bg-giallo p-4 text-base text-giallo-foreground">
               <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-              L’accesso riservato non è configurato. Imposta STAFF_PASSWORD nelle variabili d’ambiente del server.
+              Accesso non configurato. Contatta chi gestisce il sito.
             </p>
           )}
 

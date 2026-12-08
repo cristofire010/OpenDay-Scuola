@@ -61,7 +61,7 @@ export default async function StaffPage() {
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
             <h1 className="display text-[clamp(2rem,3.8vw,3.2rem)]">Regia OpenVolta</h1>
-            <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">Stampa o mostra i QR, poi segui l’occupazione dei laboratori. I partecipanti ricevono subito il giro e il tutor.</p>
+            <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">Stampa i QR e segui l’occupazione delle postazioni.</p>
           </div>
           <Button nativeButton={false} render={<Link href="/join" />} variant="outline" size="lg" className="h-11 rounded-md px-5">
             Prova come partecipante
@@ -80,7 +80,7 @@ export default async function StaffPage() {
             </span>
             <div>
               <h2 id="qr-title" className="display-sm text-2xl">QR per l’accoglienza</h2>
-              <p className="mt-1 text-base leading-snug text-muted-foreground">Il QR generale lascia scegliere; quelli delle postazioni preselezionano l’esperimento.</p>
+              <p className="mt-1 text-base leading-snug text-muted-foreground">Quello generale apre la scelta; quelli delle postazioni la preselezionano.</p>
             </div>
           </div>
 
@@ -92,7 +92,6 @@ export default async function StaffPage() {
                 <img src={genericQr} alt="QR code per aprire la scelta dell’esperimento" width={320} height={320} className="aspect-square w-full" />
               </div>
               <a href={joinUrl} className="mt-5 block break-all rounded-lg bg-foreground/10 px-3 py-2 text-center text-sm font-bold underline-offset-4 hover:underline">{joinUrl}</a>
-              {origin.includes('localhost') && <p className="mt-3 text-sm leading-snug">Per inquadrarlo da un telefono imposta SITE_URL con l’indirizzo pubblico del sito.</p>}
             </article>
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

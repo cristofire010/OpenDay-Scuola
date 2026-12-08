@@ -2,12 +2,13 @@ import { randomInt } from 'node:crypto'
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { openDayParticipantStations, openDayParticipants, openDayStations, openDayTutorAccounts } from '@/lib/db/schema'
-import { FINAL_STOP_SLUG, isMandatorySlug, type ExperimentAccent } from '@/lib/experiments'
+import { FINAL_STOP_SLUG, isMandatorySlug, MIN_SELECTED_STATIONS, type ExperimentAccent } from '@/lib/experiments'
 import type { StaffOverview, StationAvailability } from '@/lib/open-day-types'
 import { SCAN_ALPHABET, SCAN_CODE_LENGTH } from '@/lib/scan-codes'
 import { pickTutor } from '@/lib/tutor-matching'
 import type { TutorLoad } from '@/lib/tutor-matching'
 import { getStationOccupancy } from '@/lib/get-station-occupancy'
+import { TUTOR_ONLINE_WINDOW_SECONDS } from '@/lib/tutor-presence'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -37,7 +38,7 @@ type CountRow = {
 
 export class AssignmentError extends Error {
   constructor(
-    public code: 'FULL' | 'ALL_FULL' | 'NOT_FOUND' | 'DEVICE_LIMIT',
+    public code: 'FULL' | 'ALL_FULL' | 'NOT_FOUND' | 'DEVICE_LIMIT' | 'INVALID',
     message: string,
   ) {
     super(message)
@@ -125,10 +126,15 @@ export async function queuePositionOf(id: string): Promise<number | null> {
 
 /** Carico attuale dei tutor: gruppi già assegnati e tappe di ciascun gruppo. */
 export async function getTutorLoads(database: Queryable) {
+  // Solo i tutor attivi E online (login nella loro pagina, heartbeat recente) possono
+  // ricevere gruppi: chi ha il telefono spento o non è entrato resta fuori dai turni.
   const tutors = await database
     .select({ name: openDayTutorAccounts.displayName })
     .from(openDayTutorAccounts)
-    .where(eq(openDayTutorAccounts.active, true))
+    .where(and(
+      eq(openDayTutorAccounts.active, true),
+      sql`${openDayTutorAccounts.lastSeenAt} > now() - (${TUTOR_ONLINE_WINDOW_SECONDS} || ' seconds')::interval`,
+    ))
     .orderBy(asc(openDayTutorAccounts.displayName))
 
   if (tutors.length === 0) return [] as TutorLoad[]
@@ -167,6 +173,29 @@ export async function getTutorLoads(database: Queryable) {
           .map((route) => route.stationSlug),
       })),
   }))
+}
+
+function shuffleSlugs(slugs: string[]) {
+  const copy = [...slugs]
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const swap = randomInt(index + 1)
+    const current = copy[index]
+    copy[index] = copy[swap]
+    copy[swap] = current
+  }
+  return copy
+}
+
+/** Giri proposti da “Sorprendimi”: sempre almeno `size` laboratori, in ordine casuale. */
+function randomRoutes(slugs: string[], size: number, attempts = 8) {
+  if (size <= 0) return [[]]
+  if (slugs.length <= size) return [shuffleSlugs(slugs)]
+
+  const routes: string[][] = []
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    routes.push(shuffleSlugs(slugs).slice(0, size))
+  }
+  return routes
 }
 
 export async function createAssignment(
@@ -218,20 +247,30 @@ export async function createAssignment(
       throw new AssignmentError('NOT_FOUND', 'La postazione scelta non è disponibile.')
     }
 
-    // Usa la funzione unificata per l'occupanza
+    // La tappa finale non conta: servono almeno quattro laboratori veri.
+    if (requestedStationSlugs && requestedStationSlugs.length < MIN_SELECTED_STATIONS) {
+      throw new AssignmentError(
+        'INVALID',
+        `Scegli almeno ${MIN_SELECTED_STATIONS} laboratori.`,
+      )
+    }
+
+    // Occupazione letta dentro la transazione, dopo il lock sulle righe delle tappe:
+    // due iscrizioni simultanee non possono prenotare più posti della capienza.
     const stationOccupancy = await getStationOccupancy(
       requestedStationSlugs ?? undefined,
+      tx,
     )
 
     // Carico attuale dei tutor
     const loads = await getTutorLoads(tx)
 
     // Persone già attese in ogni laboratorio (senza turni, il conteggio è unico).
+    // “Sorprendimi” propone giri con almeno MIN_SELECTED_STATIONS laboratori.
+    const selectableSlugs = selectableRows.map((station) => station.slug)
     const routeOptions: string[][] = requestedStationSlugs
       ? [requestedStationSlugs]
-      : selectableRows
-          .map((station) => [station.slug])
-          .sort(() => Math.random() - 0.5)
+      : randomRoutes(selectableSlugs, Math.min(MIN_SELECTED_STATIONS, selectableSlugs.length))
 
     let candidate: { slugs: string[]; tutorName: string } | undefined
     let fittingSlugs: string[] | undefined

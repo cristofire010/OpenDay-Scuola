@@ -77,7 +77,6 @@ export function AdminLoginForm({ next }: { next: string }) {
         </Button>
       </form>
 
-      <p className="mt-5 text-sm leading-snug text-muted-foreground">Accesso riservato allo staff dell’open day.</p>
     </div>
   )
 }

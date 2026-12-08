@@ -8,8 +8,11 @@ import type { StationAvailability } from '@/lib/open-day-types'
  * Uses the same counting logic as createAssignment for consistency.
  * Returns a map of stationSlug -> current occupancy (total groupSize sum).
  */
+type Queryable = Pick<typeof db, 'select'>
+
 export async function getStationOccupancy(
-  stationSlugs?: string[]
+  stationSlugs?: string[],
+  database: Queryable = db,
 ): Promise<Record<string, number>> {
   // Build the base query: count groupSize per station, only non-completed participants
   const baseConditions = [isNull(openDayParticipants.completedAt)]
@@ -18,7 +21,7 @@ export async function getStationOccupancy(
     baseConditions.push(inArray(openDayParticipantStations.stationSlug, stationSlugs))
   }
 
-  const rows = await db
+  const rows = await database
     .select({
       slug: openDayParticipantStations.stationSlug,
       occupancy: sql<number>`sum(${openDayParticipants.groupSize})::integer`,

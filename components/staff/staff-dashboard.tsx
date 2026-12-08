@@ -32,7 +32,6 @@ export function StaffDashboard({ initialOverview }: { initialOverview: StaffOver
             <Radio className={cn('size-5', isValidating && 'animate-pulse')} aria-hidden="true" />
             <h2 id="live-overview" className="display-sm text-2xl">Gruppi in tempo reale</h2>
           </div>
-          <p className="mt-1 text-base text-muted-foreground">Solo conteggi, nessun nome. I nomi li vedono i tutor.</p>
         </div>
         <span className="rounded-md bg-secondary px-3 py-1.5 text-sm font-bold">Aggiornamento ogni 3 secondi</span>
       </div>
@@ -93,7 +92,7 @@ export function StaffDashboard({ initialOverview }: { initialOverview: StaffOver
       {data.total === 0 && (
         <div className="mt-4 flex items-center gap-3 rounded-xl border border-dashed p-4 text-base text-muted-foreground">
           <UsersRound className="size-5 shrink-0" aria-hidden="true" />
-          Nessuna iscrizione ancora. Apri un QR qui sotto per provare il percorso da partecipante.
+          Nessuna iscrizione ancora.
         </div>
       )}
     </section>

@@ -71,9 +71,6 @@ function TutorAccessForm() {
             Area tutor
           </p>
           <h1 className="display mt-4 text-3xl sm:text-4xl">Accesso tutor</h1>
-          <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-            Inserisci nome utente e password per entrare nella tua area.
-          </p>
 
           {error && (
             <p role="alert" className="mt-4 rounded-xl bg-destructive/10 p-4 text-base text-destructive">
@@ -118,7 +115,7 @@ function TutorAccessForm() {
 
           <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <KeyRound className="size-4" aria-hidden="true" />
-            Non ti è stato dato un account? Chiedi alla regia.
+            Credenziali? Chiedile alla regia.
           </p>
         </div>
       </main>
