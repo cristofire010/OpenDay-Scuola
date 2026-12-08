@@ -67,7 +67,7 @@ export function CookieConsent() {
             </section>
 
             <section>
-              <h3 className="display-sm text-lg">Privacy (sintesi)</h3>
+              <h3 className="display-sm text-lg">Privacy</h3>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
                 <li>Raccogliamo solo nome, tappe, tutor assegnato e codice biglietto.</li>
                 <li>Nessuna email, telefono, posizione (geolocalizzazione disattivata) né immagini.</li>
@@ -82,7 +82,7 @@ export function CookieConsent() {
             </section>
 
             <section>
-              <h3 className="display-sm text-lg">Termini e condizioni (sintesi)</h3>
+              <h3 className="display-sm text-lg">Termini e condizioni</h3>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground">
                 <li>Usa il servizio con dati veritieri e senza disturbare l’evento.</li>
                 <li>Le credenziali staff/tutor sono personali e non vanno condivise.</li>
