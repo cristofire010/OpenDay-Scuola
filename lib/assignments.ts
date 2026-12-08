@@ -38,7 +38,7 @@ type CountRow = {
 
 export class AssignmentError extends Error {
   constructor(
-    public code: 'FULL' | 'ALL_FULL' | 'NOT_FOUND' | 'DEVICE_LIMIT' | 'INVALID',
+    public code: 'FULL' | 'ALL_FULL' | 'NOT_FOUND' | 'DEVICE_LIMIT' | 'INVALID' | 'BUSY',
     message: string,
   ) {
     super(message)
@@ -205,6 +205,23 @@ export async function createAssignment(
   deviceId: string,
 ) {
   return db.transaction(async (tx) => {
+    // Limita il numero di assegnazioni pesanti in esecuzione contemporanea su tutto il sistema,
+    // per non saturare le connessioni/compute di Neon. Se nessuno slot è libero, rimanda il client.
+    let slotAcquired = false
+    for (let slot = 0; slot < 2; slot += 1) {
+      const lockResult = await tx.execute(sql`select pg_try_advisory_xact_lock(hashtext(${`openvolta:assignments:${slot}`})) as locked`)
+      if ((lockResult.rows[0] as { locked?: boolean } | undefined)?.locked) {
+        slotAcquired = true
+        break
+      }
+    }
+    if (!slotAcquired) {
+      throw new AssignmentError(
+        'BUSY',
+        'Molte richieste in questo momento. Sei in coda: riprovo automaticamente.',
+      )
+    }
+
     // Serializza le richieste dello stesso dispositivo: un doppio tap non crea due iscrizioni.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${deviceId}))`)
 

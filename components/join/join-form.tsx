@@ -31,35 +31,51 @@ export function JoinForm({
   const [displayName, setDisplayName] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [queueMessage, setQueueMessage] = useState<string | null>(null)
   const totalRemaining = stations.reduce((sum, station) => sum + station.remaining, 0)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setPending(true)
     setError(null)
+    setQueueMessage(null)
 
+    let attempt = 0
     try {
-      const response = await fetch('/api/assignments', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          displayName,
-          requestedStationSlug: choice === 'auto' ? null : choice,
-        }),
-      })
-      const result = await response.json() as { id?: string; error?: string }
+      while (true) {
+        attempt += 1
+        const response = await fetch('/api/assignments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            displayName,
+            requestedStationSlug: choice === 'auto' ? null : choice,
+          }),
+        })
+        const result = await response.json() as { id?: string; error?: string }
 
-      if (!response.ok || !result.id) {
+        if (response.ok && result.id) {
+          router.push(`/assegnazione/${result.id}`)
+          return
+        }
+
+        // Se il database è temporaneamente saturo, il client resta in coda e ritenta.
+        if (response.status === 503 || response.status === 429) {
+          const waitMs = Math.min(8000, 1000 * 2 ** Math.min(attempt - 1, 3)) + Math.floor(Math.random() * 400)
+          setQueueMessage(`Sei in coda: riprovo tra ${Math.ceil(waitMs / 1000)} secondi...`)
+          await new Promise((resolve) => setTimeout(resolve, waitMs))
+          continue
+        }
+
         setError(result.error ?? 'Non siamo riusciti a completare l’assegnazione. Riprova.')
         if (response.status === 409 || response.status === 404) router.refresh()
-        setPending(false)
-        return
+        break
       }
-
-      router.push(`/assegnazione/${result.id}`)
     } catch {
       setError('Controlla la connessione e riprova.')
+    } finally {
       setPending(false)
+      setQueueMessage(null)
     }
   }
 
@@ -147,6 +163,7 @@ export function JoinForm({
       </FieldSet>
 
       <div aria-live="polite">
+        {queueMessage && <p className="mt-5 rounded-lg bg-muted p-3 text-base text-muted-foreground">{queueMessage}</p>}
         {error && <FieldError className="mt-5 rounded-lg bg-destructive/10 p-3 text-base">{error}</FieldError>}
       </div>
       <Button type="submit" size="lg" disabled={pending || totalRemaining === 0} className="mt-6 h-14 w-full rounded-md text-base font-bold">

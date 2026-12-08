@@ -102,8 +102,16 @@ export async function POST(request: Request) {
           ? 404
           : error.code === 'DEVICE_LIMIT'
             ? 429
-            : 409
-      return NextResponse.json({ error: error.message, code: error.code }, { status })
+            : error.code === 'BUSY'
+              ? 503
+              : 409
+      return NextResponse.json(
+        { error: error.message, code: error.code },
+        {
+          status,
+          headers: error.code === 'BUSY' ? { 'Retry-After': '2' } : undefined,
+        },
+      )
     }
 
     console.error('createAssignment fallita', error)

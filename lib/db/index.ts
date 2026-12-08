@@ -7,6 +7,10 @@ const connectionString = process.env.DATABASE_URL
 
 export const pool = new Pool({
   connectionString,
+  // Limiti bassi per non esaurire le connessioni del piano gratuito di Neon.
+  max: 2,
+  connectionTimeoutMillis: 5000,
+  idleTimeoutMillis: 10000,
   ssl: isProduction || connectionString?.includes('sslmode=require')
     ? { rejectUnauthorized: false }
     : undefined,
