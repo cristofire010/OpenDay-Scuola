@@ -9,8 +9,9 @@ export const pool = new Pool({
   connectionString,
   // Alcune connessioni devono restare libere per rispondere 503 invece di andare in timeout.
   max: 5,
-  connectionTimeoutMillis: 5000,
+  connectionTimeoutMillis: 30000,
   idleTimeoutMillis: 10000,
+  keepAlive: true,
   ssl: isProduction || connectionString?.includes('sslmode=require')
     ? { rejectUnauthorized: false }
     : undefined,
