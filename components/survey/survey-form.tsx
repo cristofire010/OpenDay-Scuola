@@ -232,7 +232,7 @@ export function SurveyForm({
                                 <span className="text-muted-foreground"> — {school.nome}</span>
                               </span>
                               <span className="shrink-0 rounded-full border border-input px-2 py-0.5 text-xs font-bold text-muted-foreground">
-                                {school.tipo === 'Media' ? 'Media' : 'Superiore'}
+                                Media
                               </span>
                             </button>
                           </li>

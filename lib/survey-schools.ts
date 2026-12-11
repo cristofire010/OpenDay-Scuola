@@ -1,5 +1,5 @@
-// Elenco scuole nel raggio road/linea d'aria utile dal Liceo Scientifico
-// "A. Volta" di Francavilla al Mare, verificato su schede ufficiali
+// Elenco SOLO scuole medie (secondarie di I grado) nel raggio utile dal
+// Liceo Scientifico "A. Volta" di Francavilla al Mare, verificato su schede ufficiali
 // Scuola in Chiaro / MIM e sugli elenchi UST Chieti-Pescara 2025/26.
 // Raggruppato per comune, ordinato in senso orario attorno a Francavilla.
 // La lista e' solo un suggerimento per autocompletare: il campo resta libero
@@ -8,7 +8,7 @@
 export type SurveySchool = {
   comune: string
   nome: string
-  tipo: 'Media' | 'Superiore'
+  tipo: 'Media'
 }
 
 const media = (comune: string, nome: string): SurveySchool => ({
@@ -17,20 +17,11 @@ const media = (comune: string, nome: string): SurveySchool => ({
   tipo: 'Media',
 })
 
-const superiore = (comune: string, nome: string): SurveySchool => ({
-  comune,
-  nome,
-  tipo: 'Superiore',
-})
 
 export const SURVEY_SCHOOLS: SurveySchool[] = [
   // Francavilla al Mare (sede)
   media('Francavilla al Mare', 'S.M. "F. P. Michetti"'),
   media('Francavilla al Mare', 'S.M. "F. Masci"'),
-  superiore('Francavilla al Mare', 'Liceo Scientifico "A. Volta"'),
-  superiore('Francavilla al Mare', 'Liceo Classico "A. Volta"'),
-  superiore('Francavilla al Mare', 'Istituto Superiore "A. Volta" (altro indirizzo)'),
-  superiore('Francavilla al Mare', 'Istituti Pitagora — tecnico e professionale (paritario)'),
 
   // San Giovanni Teatino e Chieti
   media('San Giovanni Teatino', 'S.M. "G. Galilei" (I.C. San Giovanni Teatino)'),
@@ -39,14 +30,6 @@ export const SURVEY_SCHOOLS: SurveySchool[] = [
   media('Chieti', 'S.M. "Antonelli" (I.C. Chieti 3)'),
   media('Chieti', 'S.M. "Mezzanotte – Ortiz" (I.C. Chieti 4)'),
   media('Chieti', 'S.M. "G. B. Vico" (Convitto Nazionale)'),
-  superiore('Chieti', 'Liceo Scientifico Statale "F. Masci"'),
-  superiore('Chieti', 'Liceo Classico "G. B. Vico" (Convitto Nazionale)'),
-  superiore('Chieti', 'Liceo Artistico "Nicola da Guardiagrele" — sede di Chieti'),
-  superiore('Chieti', 'Liceo Statale "I. Gonzaga"'),
-  superiore('Chieti', 'IIS "Luigi di Savoia" — Liceo Scientifico'),
-  superiore('Chieti', 'IIS "Luigi di Savoia" — Tecnico Tecnologico'),
-  superiore('Chieti', 'IIS "U. Pomilio – Galiani – De Sterlich" (tecnico e tecnologico)'),
-  superiore('Chieti', 'Istituti "Nikola Tesla" (paritario, superiore)'),
 
   // Pescara
   media('Pescara', 'S.M. "Foscolo-Fermi" (I.C. Pescara 1)'),
@@ -62,34 +45,15 @@ export const SURVEY_SCHOOLS: SurveySchool[] = [
   media('Pescara', 'Scuola Secondaria paritaria di I grado "Nostra Signora"'),
   media('Pescara', 'Scuola Secondaria di I grado "Maior" (paritaria)'),
   media('Pescara', 'Scuola Media Paritaria "Pitagora"'),
-  superiore('Pescara', 'Liceo Scientifico "A. Volta" (IIS di Pescara)'),
-  superiore('Pescara', 'ITI "A. Volta" (IIS di Pescara)'),
-  superiore('Pescara', 'ITC-ITT-ITG "T. Acerbo"'),
-  superiore('Pescara', 'ITC-ITT-ITG "Aterno-Manthonè"'),
-  superiore('Pescara', 'IPSIA "Di Marzio-Michetti"'),
-  superiore('Pescara', 'IPSSEOA "Filippo De Cecco" (alberghiero)'),
-  superiore('Pescara', 'Liceo Artistico Musicale Coreutico "Misticoni-Bellisario"'),
-  superiore('Pescara', 'Liceo Classico "Gabriele D\'Annunzio"'),
-  superiore('Pescara', 'Liceo "G. Marconi"'),
-  superiore('Pescara', 'Liceo Scientifico "L. da Vinci"'),
-  superiore('Pescara', 'Liceo Scientifico "G. Galilei"'),
-  superiore('Pescara', 'Istituti "Maior" — licei paritari'),
-  superiore('Pescara', 'Istituti Pitagora "B. Pascal" (paritario)'),
-  superiore('Pescara', 'Istituto Mecenate (paritario)'),
 
   // Montesilvano e comuni a nord
   media('Montesilvano', 'S.M. "Troiano Delfico"'),
   media('Montesilvano', 'S.M. "I. Silone"'),
   media('Montesilvano', 'S.M. "Villa Verrocchio"'),
   media('Montesilvano', 'Scuola Media "Il Nazareno" (paritaria)'),
-  superiore('Montesilvano', 'Liceo Scientifico "C. D\'Ascanio"'),
-  superiore('Montesilvano', 'IIS "E. Alessandrini"'),
   media('Spoltore', 'S.M. "D. Alighieri"'),
   media('Città Sant\'Angelo', 'S.M. "N. Giansante"'),
-  superiore('Città Sant\'Angelo', 'Liceo Scientifico "B. Spaventa"'),
-  superiore('Città Sant\'Angelo', 'Liceo delle Scienze Umane "B. Spaventa"'),
   media('Silvi', 'Sc. Media "G. Pascoli"'),
-  superiore('Silvi', 'I.P. Servizi Enogastronomia e Ospitalità Alberghiera'),
   media('Pianella', 'S.M. "P. Giovanni XXIII"'),
   media('Loreto Aprutino', 'S.M. "G. Rasetti"'),
   media('Cepagatti', 'S.M. "G. D\'Annunzio"'),
@@ -112,10 +76,6 @@ export const SURVEY_SCHOOLS: SurveySchool[] = [
   // Costa a sud e Frentano
   media('Ortona', 'S.M. "Fonte Grande" (I.C. Ortona 1 "M. Serao")'),
   media('Ortona', 'S.M. "Pugliesi" (I.C. Ortona "F. P. Tosti")'),
-  superiore('Ortona', 'Liceo Scientifico "A. Volta" — sede succursale di Ortona'),
-  superiore('Ortona', 'Istituto Nautico "Acciaiuoli" (IIS Acciaiuoli-Einaudi)'),
-  superiore('Ortona', 'ITC "Einaudi" (IIS Acciaiuoli-Einaudi)'),
-  superiore('Ortona', 'Istituto Professionale "Marconi" (IIS Acciaiuoli-Einaudi)'),
   media('San Vito Chietino', 'S.M. "G. D\'Annunzio"'),
   media('Rocca San Giovanni', 'S.M. di Rocca San Giovanni'),
   media('Fossacesia', 'S.M. "P. D. Pollidori"'),
@@ -128,14 +88,6 @@ export const SURVEY_SCHOOLS: SurveySchool[] = [
   media('Lanciano', 'S.M. "Umberto I"'),
   media('Lanciano', 'S.M. "G. Mazzini" (I.C. "M. Bosco")'),
   media('Lanciano', 'S.M. "Don L. Milani"'),
-  superiore('Lanciano', 'Liceo "De Titta" (IIS De Titta-Fermi)'),
-  superiore('Lanciano', 'IT "E. Fermi" (IIS De Titta-Fermi)'),
-  superiore('Lanciano', 'Liceo "Da Vinci" (IIS Da Vinci-De Giorgio)'),
-  superiore('Lanciano', 'IT "L. Da Vinci" (tecnico tecnologico)'),
-  superiore('Lanciano', 'IP "P. De Giorgio" (professionale)'),
-  superiore('Lanciano', 'Liceo Classico "V. Emanuele II"'),
-  superiore('Lanciano', 'Liceo Artistico "Palizzi"'),
-  superiore('Lanciano', 'Liceo Scientifico "G. Galilei" di Lanciano'),
 ]
 
 const SCHOOL_SEARCH_SEPARATOR = ' — '
