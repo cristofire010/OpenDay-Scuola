@@ -91,8 +91,8 @@ export async function POST(request: Request) {
     const respondent: SurveyRespondent = {
       firstName: cleanSurveyText(person.firstName, 40),
       lastName: cleanSurveyText(person.lastName, 40),
-      origin: cleanSurveyText(person.origin, 80),
-      preference: (SURVEY_PREFERENCES.includes(preferenceRaw as SurveyPreference)
+      origin: cleanSurveyText(person.origin, 120),
+      preference: (SURVEY_PREFERENCES.includes(preferenceRaw as Exclude<SurveyPreference, ''>)
         ? preferenceRaw
         : '') as SurveyPreference,
     }
@@ -101,10 +101,18 @@ export async function POST(request: Request) {
     respondents.push(respondent)
   }
 
+  // La prima scheda deve combaciare con il nome sul biglietto.
+  // Sul biglietto puo' esserci solo il nome (campo unico iniziale):
+  // in quel caso basta che nome (e cognome, se presente) combaci.
   const leader = respondents[0]
   const ticketName = assignment.participant.displayName.trim().toLocaleLowerCase('it')
-  const leaderName = `${leader.firstName} ${leader.lastName}`.trim().toLocaleLowerCase('it')
-  if (ticketName && leaderName && ticketName !== leaderName) {
+  const ticketParts = ticketName.split(/\s+/).filter(Boolean)
+  const leaderFirst = leader.firstName.trim().toLocaleLowerCase('it')
+  const leaderFull = `${leader.firstName} ${leader.lastName}`.trim().toLocaleLowerCase('it')
+  const leaderMatches =
+    ticketName === leaderFull ||
+    (ticketParts.length === 1 && ticketParts[0] === leaderFirst)
+  if (ticketName && !leaderMatches) {
     return NextResponse.json(
       { error: 'La prima scheda deve avere lo stesso nome del biglietto. Controlla nome e cognome.' },
       { status: 400 },
@@ -131,7 +139,11 @@ export async function POST(request: Request) {
           origin: respondent.origin,
           preference: respondent.preference,
           preferenceLabel:
-            respondent.preference === 'scienze-applicate' ? 'Scienze applicate' : 'Tradizionale',
+            respondent.preference === 'scienze-applicate'
+              ? 'Scienze applicate'
+              : respondent.preference === 'tradizionale'
+                ? 'Tradizionale'
+                : '',
         })),
       }),
       redirect: 'follow',

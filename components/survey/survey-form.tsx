@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, LoaderCircle } from 'lucide-react'
 import { Brand } from '@/components/brand'
@@ -14,12 +14,16 @@ import {
   type SurveyPreference,
   type SurveyRespondent,
 } from '@/lib/survey'
+import {
+  formatSurveySchool,
+  searchSurveySchools,
+} from '@/lib/survey-schools'
 
 const emptyRespondent = (): SurveyRespondent => ({
   firstName: '',
   lastName: '',
   origin: '',
-  preference: '' as SurveyPreference,
+  preference: '',
 })
 
 export function SurveyForm({
@@ -37,6 +41,27 @@ export function SurveyForm({
   )
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [originFocus, setOriginFocus] = useState<number | null>(null)
+  const originTimers = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map())
+
+  // Suggerimenti per la scuola: menu a tendina con autocompletamento.
+  // Il campo resta libero: se la scuola non e' in elenco, si puo' scrivere a mano.
+  const suggestionsByIndex = useMemo(() => {
+    const map = new Map<number, ReturnType<typeof searchSurveySchools>>()
+    respondents.forEach((person, index) => {
+      if (originFocus === index) {
+        map.set(index, searchSurveySchools(person.origin))
+      }
+    })
+    return map
+  }, [originFocus, respondents])
+
+  function scheduleOriginBlur(index: number) {
+    const existing = originTimers.current.get(index)
+    if (existing) clearTimeout(existing)
+    const timer = setTimeout(() => setOriginFocus((current) => (current === index ? null : current)), 150)
+    originTimers.current.set(index, timer)
+  }
 
   function updateRespondent(index: number, field: keyof SurveyRespondent, value: string) {
     setError(null)
@@ -68,7 +93,12 @@ export function SurveyForm({
 
     const firstFullName = `${cleaned[0].firstName} ${cleaned[0].lastName}`.trim().toLocaleLowerCase('it')
     const ticketFullName = ticketName.trim().toLocaleLowerCase('it')
-    if (firstFullName !== ticketFullName) {
+    const ticketParts = ticketFullName.split(/\s+/).filter(Boolean)
+    const leaderFirstOnly = cleaned[0].firstName.trim().toLocaleLowerCase('it')
+    const ticketMatches =
+      firstFullName === ticketFullName ||
+      (ticketParts.length === 1 && ticketParts[0] === leaderFirstOnly)
+    if (!ticketMatches) {
       setError('La prima scheda deve avere lo stesso nome del biglietto. Controlla nome e cognome della prima persona.')
       return
     }
@@ -158,22 +188,67 @@ export function SurveyForm({
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-col gap-2">
-                    <Label htmlFor={`survey-origin-${index}`}>Scuola o classe di provenienza</Label>
+                  <div className="relative flex flex-col gap-2">
+                    <Label htmlFor={`survey-origin-${index}`}>Scuola di provenienza</Label>
                     <Input
                       id={`survey-origin-${index}`}
                       value={person.origin}
                       onChange={(event) => updateRespondent(index, 'origin', event.target.value)}
-                      placeholder="Es. Scuola Media Rossi, 3B"
+                      onFocus={() => setOriginFocus(index)}
+                      onBlur={() => scheduleOriginBlur(index)}
+                      placeholder="Inizia a scrivere: es. Michetti, oppure scrivi la tua scuola"
                       autoComplete="off"
-                      maxLength={80}
+                      autoCorrect="off"
+                      spellCheck={false}
+                      maxLength={120}
+                      role="combobox"
+                      aria-expanded={(suggestionsByIndex.get(index)?.length ?? 0) > 0}
+                      aria-controls={`survey-origin-list-${index}`}
+                      aria-autocomplete="list"
                       required
                       className="h-12 rounded-lg border-input bg-background px-4 text-base"
                     />
+                    {originFocus === index && (suggestionsByIndex.get(index)?.length ?? 0) > 0 ? (
+                      <ul
+                        id={`survey-origin-list-${index}`}
+                        role="listbox"
+                        className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-input bg-background shadow-xl"
+                      >
+                        {suggestionsByIndex.get(index)!.map((school) => (
+                          <li key={`${school.comune}-${school.nome}`}>
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={false}
+                              onMouseDown={(event) => {
+                                event.preventDefault()
+                                updateRespondent(index, 'origin', formatSurveySchool(school))
+                                setOriginFocus(null)
+                              }}
+                              className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-base hover:bg-muted"
+                            >
+                              <span>
+                                <span className="font-bold">{school.comune}</span>
+                                <span className="text-muted-foreground"> — {school.nome}</span>
+                              </span>
+                              <span className="shrink-0 rounded-full border border-input px-2 py-0.5 text-xs font-bold text-muted-foreground">
+                                {school.tipo === 'Media' ? 'Media' : 'Superiore'}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    <p className="text-sm text-muted-foreground">
+                      Scegli dall’elenco oppure scrivi a mano se la tua scuola non è presente.
+                    </p>
                   </div>
 
                   <div className="mt-4 flex flex-col gap-2">
-                    <span className="text-sm font-bold">Preferenza di indirizzo</span>
+                    <span className="text-sm font-bold">
+                      Preferenza di indirizzo{' '}
+                      <span className="font-normal text-muted-foreground">(facoltativa)</span>
+                    </span>
                     <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={`Preferenza di indirizzo, scheda ${index + 1}`}>
                       {SURVEY_PREFERENCES.map((preference) => {
                         const selected = person.preference === preference
