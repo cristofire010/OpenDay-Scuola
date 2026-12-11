@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import QRCode from 'qrcode'
 import { Clock, MapPin } from 'lucide-react'
 import { Brand } from '@/components/brand'
@@ -7,6 +7,7 @@ import { Badge } from '@/components/assignment/badge'
 import { TicketCompletionWatcher } from '@/components/assignment/ticket-completion-watcher'
 import { TripEnded } from '@/components/assignment/trip-ended'
 import { getAssignment, getQueueStatus } from '@/lib/assignments'
+import { hasSurveyUnlock } from '@/lib/survey-access'
 import { getExperiment } from '@/lib/experiments'
 import { formatScanCode } from '@/lib/scan-codes'
 
@@ -25,6 +26,10 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
   // Turno concluso: il biglietto non è "sparito", è stato completato. Mostriamo
   // uno stato esplicito invece della generica pagina "biglietto non trovato".
   if (assignment.participant.completedAt) return <TripEnded reason="completed" />
+
+  if (!(await hasSurveyUnlock(id))) {
+    redirect(`/sondaggio/${id}`)
+  }
 
   const { participant, station } = assignment
   const stops = assignment.stops

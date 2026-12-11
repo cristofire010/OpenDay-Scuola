@@ -132,7 +132,7 @@ export function OpenVoltaExperience({
         return
       }
 
-      router.push(`/assegnazione/${result.id}`)
+      router.push(`/sondaggio/${result.id}`)
     } catch {
       setError('Connessione non riuscita. Controlla internet e riprova.')
       setPending(false)
