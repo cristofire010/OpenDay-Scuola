@@ -1,11 +1,8 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { ShieldCheck } from 'lucide-react'
+import { AdminNav } from '@/components/admin/admin-nav'
 import { asc, desc, eq, inArray } from 'drizzle-orm'
-import { KeyRound, Megaphone, ShieldCheck, UsersRound } from 'lucide-react'
-import { Brand } from '@/components/brand'
-import { LogoutButton } from '@/components/auth/logout-button'
 import { GroupManager, type ManagedGroup, type StationOption, type TutorOption } from '@/components/admin/group-manager'
-import { Button } from '@/components/ui/button'
 import { requireRole } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { openDayParticipantStations, openDayParticipants, openDayStations, openDayTutorAccounts } from '@/lib/db/schema'
@@ -97,34 +94,15 @@ export default async function GruppiPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-background/80 backdrop-blur">
-        <div className="section-shell flex h-[72px] items-center justify-between gap-4">
-          <Brand />
-          <div className="flex items-center gap-1.5">
-            <Button nativeButton={false} render={<Link href="/admin/gruppi" />} variant="outline" className="h-10 rounded-lg font-bold border-foreground bg-foreground/5">
-              <UsersRound aria-hidden="true" />
-              Gestione gruppi
-            </Button>
-            <Button nativeButton={false} render={<Link href="/admin" />} variant="ghost" className="h-10 rounded-lg">
-              <KeyRound aria-hidden="true" />
-              Accessi tutor
-            </Button>
-            <Button nativeButton={false} render={<Link href="/admin/bacheca" />} variant="ghost" className="h-10 rounded-lg">
-              <Megaphone aria-hidden="true" />
-              Bacheca
-            </Button>
-            <LogoutButton redirectTo="/admin/accesso" />
-          </div>
-        </div>
-      </header>
+      <AdminNav current="gruppi" />
 
-      <main id="main-content" className="section-shell py-8 sm:py-10 lg:py-12">
+      <main id="main-content" className="section-shell py-6 sm:py-10 lg:py-12">
         <p className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1.5 text-sm font-bold text-background">
           <ShieldCheck className="size-4" aria-hidden="true" />
           Area riservata
         </p>
         <h1 className="display mt-4 text-[clamp(2rem,3.8vw,3.2rem)]">Gestione gruppi</h1>
-        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           Registra i gruppi, assegna tutor e percorso, chiudi i turni.
         </p>
 

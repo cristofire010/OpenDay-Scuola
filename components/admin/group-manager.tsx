@@ -14,6 +14,7 @@ import {
   ExternalLink,
   LoaderCircle,
   Pencil,
+  Plus,
   QrCode,
   RefreshCw,
   RotateCcw,
@@ -84,9 +85,9 @@ const timeOnlyFormat = new Intl.DateTimeFormat('it-IT', {
   minute: '2-digit',
 })
 
-const fieldClass = 'mt-1.5 h-10 rounded-lg bg-background text-sm'
+const fieldClass = 'mt-1.5 h-12 rounded-lg bg-background text-base sm:h-10 sm:text-sm'
 const selectClass =
-  'mt-1.5 h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
+  'mt-1.5 h-12 w-full rounded-lg border border-input bg-background px-3 text-base sm:h-10 sm:text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 
 const statusOptions: Array<{ value: GroupStatus; label: string }> = [
   { value: 'assigned', label: 'Atteso' },
@@ -133,7 +134,7 @@ function SizeSelector({ value, onChange }: { value: number; onChange: (size: num
           aria-pressed={value === size}
           onClick={() => onChange(size)}
           className={cn(
-            'h-10 flex-1 rounded-lg border text-sm font-bold tabular-nums transition-colors',
+            'h-12 flex-1 rounded-lg border text-base font-bold tabular-nums transition-colors sm:h-10 sm:text-sm',
             value === size
               ? 'border-foreground bg-foreground text-background'
               : 'border-border bg-background hover:bg-muted',
@@ -156,7 +157,7 @@ function StatusPicker({ value, onChange }: { value: GroupStatus; onChange: (stat
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'h-10 flex-1 rounded-lg border px-2 text-sm font-semibold transition-colors',
+            'h-12 flex-1 rounded-lg border px-2 text-sm font-semibold transition-colors sm:h-10',
             value === option.value
               ? 'border-foreground bg-foreground text-background'
               : 'border-border bg-background hover:bg-muted',
@@ -198,7 +199,7 @@ function StationPicker({
             aria-pressed={isSelected}
             onClick={() => onToggle(station.slug)}
             className={cn(
-              'flex items-center gap-2 rounded-lg border px-2 py-2 text-left text-sm transition-colors',
+              'flex min-h-11 items-center gap-2 rounded-lg border px-2 py-2 text-left text-sm transition-colors',
               isSelected
                 ? 'border-foreground bg-card shadow-sm'
                 : 'border-transparent bg-card/60 hover:bg-card',
@@ -627,8 +628,19 @@ export function GroupManager({
         Gruppi dell’Open Day
       </h2>
 
+      <div className="mb-4 sm:mb-6">
+        <Button
+          type="button"
+          onClick={() => setCreateModalOpen(true)}
+          className="h-12 w-full rounded-lg text-base font-bold sm:w-auto"
+        >
+          <Plus aria-hidden="true" />
+          Nuovo gruppo
+        </Button>
+      </div>
+
       {/* Riepilogo: le tessere fungono anche da filtro per stato */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-6">
         {stats.map((stat) => {
           const isActive = statusFilter === stat.id
           return (
@@ -638,7 +650,7 @@ export function GroupManager({
               aria-pressed={isActive}
               onClick={() => setStatusFilter(stat.id)}
               className={cn(
-                'rounded-xl border bg-card p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md',
+                'rounded-xl border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md sm:p-4',
                 isActive ? 'border-foreground ring-1 ring-foreground' : 'border-border',
               )}
             >
@@ -646,15 +658,15 @@ export function GroupManager({
                 <span className="text-sm font-semibold text-muted-foreground">{stat.label}</span>
                 {stat.dot && <span className={cn('size-2 rounded-full', stat.dot)} aria-hidden="true" />}
               </span>
-              <span className="display mt-2 block text-3xl tabular-nums">{stat.value}</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">{stat.hint}</span>
+              <span className="display mt-1 block text-2xl tabular-nums sm:mt-2 sm:text-3xl">{stat.value}</span>
+              <span className="mt-0.5 block text-[11px] text-muted-foreground sm:text-xs">{stat.hint}</span>
             </button>
           )
         })}
       </div>
 
       {/* Barra strumenti */}
-      <div className="mt-6 rounded-2xl border bg-card p-4 shadow-sm">
+      <div className="mt-4 rounded-2xl border bg-card p-3 shadow-sm sm:mt-6 sm:p-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative min-w-0 flex-1">
             <Search
@@ -667,7 +679,7 @@ export function GroupManager({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Cerca per nome, codice biglietto, tutor o tappa…"
               aria-label="Cerca gruppi"
-              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-9 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="h-12 w-full rounded-lg border border-input bg-background pl-9 pr-10 text-base sm:h-10 sm:text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
             {query && (
               <button
@@ -681,12 +693,12 @@ export function GroupManager({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <Button
               type="button"
               variant="outline"
               onClick={() => router.refresh()}
-              className="h-10 rounded-lg"
+              className="h-12 w-full rounded-lg sm:h-10"
             >
               <RefreshCw aria-hidden="true" />
               Aggiorna
@@ -695,7 +707,7 @@ export function GroupManager({
               nativeButton={false}
               render={<Link href="/archivio" />}
               variant="outline"
-              className="h-10 rounded-lg"
+              className="h-12 w-full rounded-lg sm:h-10"
             >
               <Archive aria-hidden="true" />
               Archivio
@@ -703,7 +715,7 @@ export function GroupManager({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-3 border-t pt-3">
+        <div className="mt-3 grid grid-cols-1 gap-3 border-t pt-3 sm:flex sm:flex-wrap sm:items-end sm:gap-x-4 sm:gap-y-3">
           {availableStations.length > 0 && (
             <div className="min-w-0">
               <Label htmlFor="filter-station" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -713,7 +725,7 @@ export function GroupManager({
                 id="filter-station"
                 value={stationFilter}
                 onChange={(event) => setStationFilter(event.target.value)}
-                className={cn(selectClass, 'mt-1 min-w-[180px]')}
+                className={cn(selectClass, 'mt-1 w-full sm:w-auto sm:min-w-[180px]')}
               >
                 <option value="all">Tutte le tappe</option>
                 {availableStations.map((station) => (
@@ -734,7 +746,7 @@ export function GroupManager({
                 id="filter-tutor"
                 value={tutorFilter}
                 onChange={(event) => setTutorFilter(event.target.value)}
-                className={cn(selectClass, 'mt-1 min-w-[170px]')}
+                className={cn(selectClass, 'mt-1 w-full sm:w-auto sm:min-w-[170px]')}
               >
                 <option value="all">Tutti i tutor</option>
                 <option value="unassigned">Non assegnato</option>
@@ -755,7 +767,7 @@ export function GroupManager({
               id="sort-by"
               value={sortBy}
               onChange={(event) => setSortBy(event.target.value as SortOption)}
-              className={cn(selectClass, 'mt-1 min-w-[190px]')}
+              className={cn(selectClass, 'mt-1 w-full sm:w-auto sm:min-w-[190px]')}
             >
               <option value="newest">Più recenti</option>
               <option value="oldest">Meno recenti</option>
@@ -849,7 +861,7 @@ export function GroupManager({
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="display-sm truncate text-xl">{group.name}</h3>
+                      <h3 className="display-sm min-w-0 text-xl">{group.name}</h3>
                       <span
                         className={cn(
                           'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold',
@@ -907,7 +919,7 @@ export function GroupManager({
                         disabled={isBusy}
                         onClick={() => toggleArrival(group)}
                         title={isArrived ? 'Annulla presenza' : 'Segna come presente'}
-                        className="h-9 rounded-lg px-3 font-semibold"
+                        className="h-12 flex-1 rounded-lg px-3 font-semibold sm:h-9 sm:flex-none"
                       >
                         {isBusy ? (
                           <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -926,7 +938,7 @@ export function GroupManager({
                       disabled={isBusy}
                       onClick={() => toggleCompletion(group, !isCompleted)}
                       title={isCompleted ? 'Riapri il turno di questo gruppo' : 'Chiudi il turno di questo gruppo'}
-                      className="h-9 rounded-lg px-3 font-semibold"
+                      className="h-12 flex-1 rounded-lg px-3 font-semibold sm:h-9 sm:flex-none"
                     >
                       {isBusy ? (
                         <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -938,14 +950,14 @@ export function GroupManager({
                       {isCompleted ? 'Riapri' : 'Chiudi'}
                     </Button>
 
-                    <div className="flex items-center gap-1">
+                    <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-1">
                       <Button
                         type="button"
                         variant="outline"
                         onClick={() => openTicketModal(group)}
                         title="Biglietto e codice QR"
                         aria-label={`Biglietto di ${group.name}`}
-                        className="size-9 rounded-lg"
+                        className="h-12 w-full rounded-lg sm:size-9 sm:h-9"
                       >
                         <QrCode aria-hidden="true" />
                       </Button>
@@ -955,7 +967,7 @@ export function GroupManager({
                         onClick={() => openEditModal(group)}
                         title="Modifica dati gruppo"
                         aria-label={`Modifica ${group.name}`}
-                        className="size-9 rounded-lg"
+                        className="h-12 w-full rounded-lg sm:size-9 sm:h-9"
                       >
                         <Pencil aria-hidden="true" />
                       </Button>
@@ -965,7 +977,7 @@ export function GroupManager({
                         onClick={() => setDeleteGroup(group)}
                         title="Elimina gruppo definitivamente"
                         aria-label={`Elimina ${group.name}`}
-                        className="size-9 rounded-lg"
+                        className="h-12 w-full rounded-lg sm:size-9 sm:h-9"
                       >
                         <Trash2 aria-hidden="true" />
                       </Button>
@@ -1100,11 +1112,11 @@ export function GroupManager({
                 variant="outline"
                 disabled={isCreating}
                 onClick={() => setCreateModalOpen(false)}
-                className="h-10 rounded-lg"
+                className="h-12 w-full rounded-lg sm:h-10 sm:w-auto"
               >
                 Annulla
               </Button>
-              <Button type="submit" disabled={isCreating} className="h-10 rounded-lg font-semibold">
+              <Button type="submit" disabled={isCreating} className="h-12 w-full rounded-lg font-semibold sm:h-10 sm:w-auto">
                 {isCreating ? (
                   <>
                     <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -1193,11 +1205,11 @@ export function GroupManager({
                 variant="outline"
                 disabled={isSavingEdit}
                 onClick={() => setEditGroup(null)}
-                className="h-10 rounded-lg"
+                className="h-12 w-full rounded-lg sm:h-10 sm:w-auto"
               >
                 Annulla
               </Button>
-              <Button type="submit" disabled={isSavingEdit} className="h-10 rounded-lg font-semibold">
+              <Button type="submit" disabled={isSavingEdit} className="h-12 w-full rounded-lg font-semibold sm:h-10 sm:w-auto">
                 {isSavingEdit ? (
                   <>
                     <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -1229,11 +1241,11 @@ export function GroupManager({
                   <img
                     src={ticketQrData}
                     alt={`Codice QR per ${ticketGroup.name}`}
-                    className="size-56 object-contain"
+                    className="size-44 object-contain sm:size-56"
                   />
                 </div>
               ) : (
-                <div className="flex size-56 items-center justify-center rounded-2xl border border-dashed bg-muted/50">
+                <div className="flex size-44 items-center justify-center rounded-2xl border border-dashed bg-muted/50 sm:size-56">
                   <LoaderCircle className="size-8 animate-spin text-muted-foreground" aria-hidden="true" />
                 </div>
               )}

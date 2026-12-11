@@ -58,7 +58,7 @@ export function SharedTutorPassword({ initialState }: { initialState: SharedPass
   const status = !configured ? 'Nessuna password impostata' : enabled ? 'Attiva' : 'Impostata ma non attiva'
 
   return (
-    <section aria-labelledby="shared-password-title" className="rounded-2xl border bg-card p-5 shadow-sm">
+    <section aria-labelledby="shared-password-title" className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="shared-password-title" className="display-sm flex items-center gap-2 text-xl">
@@ -74,7 +74,7 @@ export function SharedTutorPassword({ initialState }: { initialState: SharedPass
         </span>
       </div>
 
-      <form onSubmit={save} className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end">
+      <form onSubmit={save} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
         <div className="flex-1">
           <Label htmlFor="shared-tutor-password" className="text-base font-bold">
             {configured ? 'Nuova password comune' : 'Password comune'}
@@ -88,11 +88,11 @@ export function SharedTutorPassword({ initialState }: { initialState: SharedPass
             autoComplete="off"
             spellCheck={false}
             disabled={pending}
-            className="mt-2 h-11 rounded-lg bg-background px-3.5 font-mono text-base"
+            className="mt-2 h-12 rounded-lg bg-background px-3.5 font-mono text-base sm:h-11"
           />
         </div>
 
-        <label className="flex h-11 items-center gap-2 rounded-lg border px-3.5 text-base font-bold">
+        <label className="flex min-h-11 items-center gap-2 rounded-lg border px-3.5 text-base font-bold">
           <input
             type="checkbox"
             checked={enabled}
@@ -103,7 +103,7 @@ export function SharedTutorPassword({ initialState }: { initialState: SharedPass
           Usa la password comune
         </label>
 
-        <Button type="submit" disabled={pending} className="h-11 rounded-lg font-bold">
+        <Button type="submit" disabled={pending} className="h-12 w-full rounded-lg font-bold sm:h-11 sm:w-auto">
           {pending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <ShieldCheck aria-hidden="true" />}
           Salva
         </Button>

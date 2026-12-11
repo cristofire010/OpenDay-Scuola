@@ -91,7 +91,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
 
   return (
     <div className="flex flex-col gap-6">
-      <section aria-labelledby="bulletin-new-title" className="rounded-2xl border bg-card p-5 shadow-sm">
+      <section aria-labelledby="bulletin-new-title" className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
         <h2 id="bulletin-new-title" className="display-sm flex items-center gap-2 text-xl">
           <Megaphone className="size-5" aria-hidden="true" />
           Nuovo comunicato
@@ -113,7 +113,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
           />
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm text-muted-foreground">{body.length}/500</span>
-            <Button type="submit" disabled={pending || body.trim().length === 0} className="h-10 rounded-md text-sm">
+            <Button type="submit" disabled={pending || body.trim().length === 0} className="h-11 rounded-md px-4 text-sm sm:h-10">
               {pending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
               Pubblica
             </Button>
@@ -128,7 +128,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
         )}
       </section>
 
-      <section aria-labelledby="bulletin-list-title" className="rounded-2xl border bg-card p-5 shadow-sm">
+      <section aria-labelledby="bulletin-list-title" className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="bulletin-list-title" className="display-sm text-xl">Comunicazioni pubblicate</h2>
           <span className="text-sm text-muted-foreground">{messages.length} in bacheca</span>
@@ -141,7 +141,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
         ) : (
           <ul className="mt-4 flex flex-col gap-3">
             {messages.map((message) => (
-              <li key={message.id} className="rounded-lg border bg-background p-4">
+              <li key={message.id} className="rounded-lg border bg-background p-3 sm:p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-sm font-bold">{message.author}</span>
                   <span className="text-xs text-muted-foreground">{formatTime(message.createdAt)}</span>
@@ -155,7 +155,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
                         type="button"
                         onClick={() => remove(message.id)}
                         disabled={deletingId === message.id}
-                        className="h-9 rounded-md bg-destructive px-3 text-sm text-white hover:bg-destructive/90"
+                        className="h-11 flex-1 rounded-md bg-destructive px-3 text-sm text-white hover:bg-destructive/90 sm:h-9 sm:flex-none"
                       >
                         {deletingId === message.id ? (
                           <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -169,7 +169,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
                         variant="ghost"
                         onClick={() => setConfirmId(null)}
                         disabled={deletingId === message.id}
-                        className="h-9 rounded-md px-3 text-sm"
+                        className="h-11 flex-1 rounded-md px-3 text-sm sm:h-9 sm:flex-none"
                       >
                         Annulla
                       </Button>
@@ -179,7 +179,7 @@ export function BulletinManager({ initialMessages }: { initialMessages: AdminBul
                       type="button"
                       variant="outline"
                       onClick={() => { setConfirmId(message.id); setNotice(null); setError(null) }}
-                      className="h-9 rounded-md px-3 text-sm"
+                      className="h-11 w-full rounded-md px-3 text-sm sm:h-9 sm:w-auto"
                     >
                       <Trash2 aria-hidden="true" />
                       Elimina

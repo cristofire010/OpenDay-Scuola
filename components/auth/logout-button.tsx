@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
-export function LogoutButton({ redirectTo = '/accesso' }: { redirectTo?: string }) {
+export function LogoutButton({ redirectTo = '/accesso', className }: { redirectTo?: string; className?: string }) {
   const router = useRouter()
   const [pending, setPending] = useState(false)
 
@@ -20,7 +20,7 @@ export function LogoutButton({ redirectTo = '/accesso' }: { redirectTo?: string 
   }
 
   return (
-    <Button type="button" variant="ghost" className="h-10 rounded-md" onClick={logout} disabled={pending}>
+    <Button type="button" variant="ghost" className={className ?? 'h-10 rounded-md'} onClick={logout} disabled={pending}>
       <LogOut aria-hidden="true" />
       Esci
     </Button>

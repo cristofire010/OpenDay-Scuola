@@ -25,15 +25,15 @@ export default async function AdminAccessPage({ searchParams }: { searchParams: 
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b bg-background/80 backdrop-blur">
-        <div className="section-shell flex h-[72px] items-center justify-between gap-4">
+        <div className="section-shell flex h-16 items-center justify-between gap-3 sm:h-[72px]">
           <Brand />
-          <Button nativeButton={false} render={<Link href="/" />} variant="ghost" className="h-10 rounded-lg">
+          <Button nativeButton={false} render={<Link href="/" />} variant="ghost" className="h-11 rounded-lg">
             <ArrowLeft aria-hidden="true" />
             Torna al sito
           </Button>
         </div>
       </header>
-      <main id="main-content" className="section-shell flex justify-center py-12 sm:py-20">
+      <main id="main-content" className="section-shell flex justify-center py-8 sm:py-20">
         <div className="w-full max-w-md">
           <p className="inline-flex items-center gap-2 rounded-full bg-foreground px-3 py-1.5 text-sm font-bold text-background">
             <ShieldCheck className="size-4" aria-hidden="true" />

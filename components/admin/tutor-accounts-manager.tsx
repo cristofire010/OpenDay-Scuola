@@ -217,7 +217,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
               variant="outline"
               onClick={toggleAllTutors}
               disabled={bulkPending}
-              className="h-10 rounded-lg"
+              className="h-11 w-full justify-center rounded-lg sm:w-auto"
             >
               {bulkPending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <UsersRound aria-hidden="true" />}
               {accounts.some((account) => account.active) ? 'Disattiva tutti' : 'Riattiva tutti'}
@@ -238,7 +238,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
                 <p className="font-mono text-base">{credentials.password}</p>
                 <p className="mt-2 text-sm">La password non verrà più mostrata: copiala adesso.</p>
               </div>
-              <Button type="button" variant="outline" onClick={copyCredentials} className="h-10 rounded-lg border-foreground bg-background">
+              <Button type="button" variant="outline" onClick={copyCredentials} className="h-11 w-full shrink-0 rounded-lg border-foreground bg-background sm:w-auto">
                 {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
                 {copied ? 'Copiato' : 'Copia'}
               </Button>
@@ -272,10 +272,10 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="w-full sm:w-auto">
                   <span
                     className={cn(
-                      'rounded-full px-2.5 py-1 text-sm font-bold',
+                      'inline-flex rounded-full px-2.5 py-1 text-sm font-bold',
                       !account.active
                         ? 'bg-secondary text-muted-foreground'
                         : account.online
@@ -292,12 +292,15 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
                   >
                     {!account.active ? 'Disattivato' : account.online ? 'Online' : 'Offline'}
                   </span>
+                </div>
+
+                <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => resetPassword(account)}
                     disabled={busyId === account.id}
-                    className="h-9 rounded-lg"
+                    className="col-span-2 h-11 rounded-lg sm:col-span-1 sm:h-9"
                   >
                     {busyId === account.id ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <KeyRound aria-hidden="true" />}
                     Nuova password
@@ -307,7 +310,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
                     variant="outline"
                     onClick={() => toggleActive(account)}
                     disabled={busyId === account.id}
-                    className="h-9 rounded-lg"
+                    className="col-span-2 h-11 rounded-lg sm:col-span-1 sm:h-9"
                   >
                     {account.active ? <UserRoundX aria-hidden="true" /> : <UserRoundCheck aria-hidden="true" />}
                     {account.active ? 'Disattiva' : 'Riattiva'}
@@ -317,7 +320,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
                     variant="destructive"
                     onClick={() => removeAccount(account)}
                     disabled={busyId === account.id}
-                    className="h-9 rounded-lg"
+                    className="h-11 rounded-lg sm:h-9"
                     aria-label={`Elimina account di ${account.displayName}`}
                   >
                     <Trash2 aria-hidden="true" />
@@ -329,7 +332,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
         </div>
       </section>
 
-      <section aria-labelledby="new-account-title" className="rounded-2xl border bg-card p-5 shadow-sm lg:sticky lg:top-6">
+      <section aria-labelledby="new-account-title" className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-6">
         <h2 id="new-account-title" className="display-sm text-xl">Nuovo tutor</h2>
         <p className="mt-1 text-sm leading-snug text-muted-foreground">
           Lo vedono i partecipanti sul biglietto.
@@ -355,7 +358,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
               maxLength={80}
               required
               disabled={pending}
-              className="mt-2 h-11 rounded-lg bg-background px-3.5 text-base"
+              className="mt-2 h-12 rounded-lg bg-background px-3.5 text-base sm:h-11"
             />
           </div>
 
@@ -371,7 +374,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
               maxLength={32}
               required
               disabled={pending}
-              className="mt-2 h-11 rounded-lg bg-background px-3.5 font-mono text-base"
+              className="mt-2 h-12 rounded-lg bg-background px-3.5 font-mono text-base sm:h-11"
             />
           </div>
 
@@ -387,14 +390,14 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
                 minLength={8}
                 required
                 disabled={pending}
-                className="h-11 rounded-lg bg-background px-3.5 font-mono text-base"
+                className="h-12 flex-1 rounded-lg bg-background px-3.5 font-mono text-base sm:h-11"
               />
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => update('password', generatePassword())}
                 disabled={pending}
-                className="h-11 shrink-0 rounded-lg"
+                className="h-12 shrink-0 rounded-lg sm:h-11"
                 aria-label="Genera una password"
               >
                 <KeyRound aria-hidden="true" />
@@ -403,7 +406,7 @@ export function TutorAccountsManager({ accounts }: { accounts: TutorAccountView[
             </div>
           </div>
 
-          <Button type="submit" disabled={pending} className="h-11 rounded-lg text-base font-bold">
+          <Button type="submit" disabled={pending} className="h-12 rounded-lg text-base font-bold">
             {pending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Plus aria-hidden="true" />}
             Crea account
           </Button>
