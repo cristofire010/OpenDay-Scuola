@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, KeyRound, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { Brand } from '@/components/brand'
+import { TutorAccessForm } from '@/components/auth/tutor-access-form'
 import { safeNextPath } from '@/lib/auth'
 
 export const metadata: Metadata = {
@@ -38,7 +39,7 @@ export default async function TutorAccessPage({
           <Brand />
           <Link
             href="/"
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:bg-muted"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-[background-color,transform] duration-200 hover:bg-muted active:translate-y-px focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             Torna al sito
@@ -54,59 +55,28 @@ export default async function TutorAccessPage({
           <h1 className="display mt-4 text-3xl sm:text-4xl">Accesso tutor</h1>
 
           {error && (
-            <p role="alert" className="mt-4 flex gap-3 rounded-xl bg-destructive/10 p-4 text-base text-destructive">
+            // `key` cambia con il codice d'errore: l'animazione riparte a ogni tentativo.
+            <p
+              key={params.errore}
+              role="alert"
+              className="notice-enter mt-4 flex gap-3 rounded-xl bg-destructive/10 p-4 text-base text-destructive"
+            >
               <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
               {error}
             </p>
           )}
 
-          <div className="mt-8 rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
+          <div className="mt-8 animate-in rounded-2xl border bg-card p-5 shadow-sm duration-300 fade-in sm:p-7">
             {/*
               Form HTML classico: nessun JavaScript necessario. Il server imposta il
               cookie di sessione e rimanda alla pagina giusta con un redirect 303.
+              Il componente aggiunge solo lo stato "Accesso in corso".
             */}
-            <form action="/api/auth/login" method="post" className="flex flex-col gap-4">
-              <input type="hidden" name="next" value={target} />
-              <div>
-                <label htmlFor="username" className="block text-base font-bold">Nome utente</label>
-                <input
-                  id="username"
-                  name="username"
-                  type="text"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  required
-                  className="mt-2 h-11 w-full rounded-lg bg-background px-3.5 text-base font-mono"
-                  placeholder="giulia.rinaldi"
-                />
-              </div>
-              <div>
-                <label htmlFor="password" className="block text-base font-bold">Password</label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  minLength={8}
-                  className="mt-2 h-11 w-full rounded-lg bg-background px-3.5 text-base font-mono"
-                  placeholder="La tua password"
-                />
-              </div>
-              <button
-                type="submit"
-                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-lg bg-primary text-base font-bold text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                <KeyRound aria-hidden="true" className="size-4" />
-                Accedi
-              </button>
-            </form>
+            <TutorAccessForm next={target} />
           </div>
 
           <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
-            <KeyRound className="size-4" aria-hidden="true" />
+            <KeyRound className="size-4 shrink-0" aria-hidden="true" />
             Credenziali? Chiedile alla regia.
           </p>
         </div>

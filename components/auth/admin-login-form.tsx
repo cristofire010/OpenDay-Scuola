@@ -42,7 +42,7 @@ export function AdminLoginForm({ next }: { next: string }) {
 
   return (
     <div>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} aria-busy={pending} className="flex flex-col gap-4">
         <div>
           <Label htmlFor="admin-password" className="text-base font-bold">Password di accesso</Label>
           <Input
@@ -59,7 +59,11 @@ export function AdminLoginForm({ next }: { next: string }) {
         </div>
 
         <div aria-live="polite">
-          {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-base text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="notice-enter rounded-lg bg-destructive/10 p-3 text-base text-destructive">
+              {error}
+            </p>
+          )}
         </div>
 
         <Button type="submit" size="lg" disabled={pending || password.length === 0} className="h-12 rounded-lg text-base font-bold">
