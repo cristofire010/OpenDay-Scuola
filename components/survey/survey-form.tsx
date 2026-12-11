@@ -26,6 +26,17 @@ const emptyRespondent = (): SurveyRespondent => ({
   preference: '',
 })
 
+// Il nome arriva gia' scritto dalla home.
+// Se contiene piu' parole, l'ultima e' il cognome e le altre sono il nome.
+// Se contiene una parola sola, finisce nel campo Nome e il cognome resta libero.
+function splitTicketName(ticketName: string): { firstName: string; lastName: string } {
+  const parts = ticketName.trim().replace(/\s+/g, ' ').split(' ').filter(Boolean)
+  if (parts.length >= 2) {
+    return { firstName: parts.slice(0, -1).join(' '), lastName: parts[parts.length - 1] }
+  }
+  return { firstName: parts[0] ?? '', lastName: '' }
+}
+
 export function SurveyForm({
   assignmentId,
   groupSize,
@@ -36,9 +47,14 @@ export function SurveyForm({
   ticketName: string
 }) {
   const router = useRouter()
-  const [respondents, setRespondents] = useState<SurveyRespondent[]>(() =>
-    Array.from({ length: groupSize }, emptyRespondent),
-  )
+  const [respondents, setRespondents] = useState<SurveyRespondent[]>(() => {
+    const leader = splitTicketName(ticketName)
+    return Array.from({ length: groupSize }, (_, index) =>
+      index === 0
+        ? { ...emptyRespondent(), firstName: leader.firstName, lastName: leader.lastName }
+        : emptyRespondent(),
+    )
+  })
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [originFocus, setOriginFocus] = useState<number | null>(null)
@@ -99,7 +115,7 @@ export function SurveyForm({
       firstFullName === ticketFullName ||
       (ticketParts.length === 1 && ticketParts[0] === leaderFirstOnly)
     if (!ticketMatches) {
-      setError('La prima scheda deve avere lo stesso nome del biglietto. Controlla nome e cognome della prima persona.')
+      setError('Il nome della prima scheda non combacia con il biglietto. Ricarica la pagina oppure chiedi aiuto all’accoglienza.')
       return
     }
 
@@ -154,7 +170,7 @@ export function SurveyForm({
                     Scheda {index + 1}
                     {index === 0 ? (
                       <span className="ml-2 text-sm font-normal text-muted-foreground">
-                        — deve coincidere con il biglietto: {ticketName}
+                        — il nome viene già dalla home e non si può cambiare
                       </span>
                     ) : null}
                   </legend>
@@ -170,7 +186,14 @@ export function SurveyForm({
                         autoComplete={index === 0 ? 'given-name' : 'off'}
                         maxLength={40}
                         required
-                        className="h-12 rounded-lg border-input bg-background px-4 text-base"
+                        disabled={index === 0}
+                        readOnly={index === 0}
+                        aria-readonly={index === 0 || undefined}
+                        className={
+                          index === 0
+                            ? 'h-12 rounded-lg border-input bg-muted px-4 text-base font-semibold text-muted-foreground disabled:opacity-100'
+                            : 'h-12 rounded-lg border-input bg-background px-4 text-base'
+                        }
                       />
                     </div>
                     <div className="flex flex-col gap-2">
