@@ -3,6 +3,7 @@ import { getAssignment } from '@/lib/assignments'
 import { rateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/request'
 import { createSurveyUnlockToken, SURVEY_UNLOCK_COOKIE } from '@/lib/survey-access'
+import { readSurveyMembers } from '@/lib/survey-members'
 import {
   cleanSurveyText,
   SURVEY_PREFERENCES,
@@ -117,6 +118,24 @@ export async function POST(request: Request) {
       { error: 'La prima scheda deve avere lo stesso nome del biglietto. Controlla nome e cognome.' },
       { status: 400 },
     )
+  }
+
+  // Se ci sono i dati scritti in home, tutte le schede devono combaciare.
+  const homeMembers = await readSurveyMembers(assignmentId, expectedCount)
+  if (homeMembers) {
+    const mismatch = respondents.some((person, index) => {
+      const member = homeMembers[index]
+      return (
+        person.firstName.trim().toLocaleLowerCase('it') !== member.firstName.trim().toLocaleLowerCase('it')
+        || person.lastName.trim().toLocaleLowerCase('it') !== member.lastName.trim().toLocaleLowerCase('it')
+      )
+    })
+    if (mismatch) {
+      return NextResponse.json(
+        { error: 'Nome e cognome di una scheda non combaciano con quelli scritti in home. Ricarica la pagina e riprova.' },
+        { status: 400 },
+      )
+    }
   }
 
   let sheetsResponse: Response

@@ -203,6 +203,7 @@ export async function createAssignment(
   requestedStationSlugs: string[] | null,
   groupSize: number,
   deviceId: string,
+  groupMembers?: { firstName: string; lastName: string }[],
 ) {
   return db.transaction(async (tx) => {
     // Limita il numero di assegnazioni pesanti in esecuzione contemporanea su tutto il sistema,
@@ -337,7 +338,7 @@ export async function createAssignment(
         })),
       )
 
-      return { id: inserted[0].id, existing: false }
+      return { id: inserted[0].id, existing: false, groupMembers }
     }
 
     // La scelta dei laboratori entra in capienza, ma non c'è un tutor libero:
@@ -366,7 +367,7 @@ export async function createAssignment(
         })),
       )
 
-      return { id: participantId, existing: false, queued: true }
+      return { id: participantId, existing: false, queued: true, groupMembers }
     }
 
     if (requestedStationSlugs) {

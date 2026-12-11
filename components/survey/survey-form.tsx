@@ -18,6 +18,7 @@ import {
   formatSurveySchool,
   searchSurveySchools,
 } from '@/lib/survey-schools'
+import type { GroupMemberName } from '@/lib/group-members'
 
 const emptyRespondent = (): SurveyRespondent => ({
   firstName: '',
@@ -41,13 +42,24 @@ export function SurveyForm({
   assignmentId,
   groupSize,
   ticketName,
+  members = null,
 }: {
   assignmentId: string
   groupSize: number
   ticketName: string
+  members?: GroupMemberName[] | null
 }) {
   const router = useRouter()
+  const hasMembers = Boolean(members && members.length === groupSize)
+  const ticketLeader = splitTicketName(ticketName)
   const [respondents, setRespondents] = useState<SurveyRespondent[]>(() => {
+    if (hasMembers && members) {
+      return Array.from({ length: groupSize }, (_, index) => ({
+        ...emptyRespondent(),
+        firstName: members[index]?.firstName ?? '',
+        lastName: members[index]?.lastName ?? '',
+      }))
+    }
     const leader = splitTicketName(ticketName)
     return Array.from({ length: groupSize }, (_, index) =>
       index === 0
@@ -55,6 +67,17 @@ export function SurveyForm({
         : emptyRespondent(),
     )
   })
+
+  // Campi gia' scritti in home: non si possono cambiare.
+  // Con i dati della home (members) vale per tutte le schede.
+  // Senza (vecchi biglietti), vale solo il nome della prima scheda,
+  // e il cognome solo se era gia' nel nome del biglietto.
+  function isFirstLocked(index: number) {
+    return hasMembers || index === 0
+  }
+  function isLastLocked(index: number) {
+    return hasMembers || (index === 0 && ticketLeader.lastName.length > 0)
+  }
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [originFocus, setOriginFocus] = useState<number | null>(null)
@@ -115,7 +138,7 @@ export function SurveyForm({
       firstFullName === ticketFullName ||
       (ticketParts.length === 1 && ticketParts[0] === leaderFirstOnly)
     if (!ticketMatches) {
-      setError('Il nome della prima scheda non combacia con il biglietto. Ricarica la pagina oppure chiedi aiuto all’accoglienza.')
+      setError('Nome e cognome di una scheda non combaciano con quelli scritti in home. Ricarica la pagina oppure chiedi aiuto all’accoglienza.')
       return
     }
 
@@ -168,9 +191,9 @@ export function SurveyForm({
                 >
                   <legend className="px-2 text-base font-bold">
                     Scheda {index + 1}
-                    {index === 0 ? (
+                    {hasMembers || index === 0 ? (
                       <span className="ml-2 text-sm font-normal text-muted-foreground">
-                        — il nome viene già dalla home e non si può cambiare
+                        — nome e cognome vengono già dalla home e non si possono cambiare
                       </span>
                     ) : null}
                   </legend>
@@ -186,11 +209,11 @@ export function SurveyForm({
                         autoComplete={index === 0 ? 'given-name' : 'off'}
                         maxLength={40}
                         required
-                        disabled={index === 0}
-                        readOnly={index === 0}
-                        aria-readonly={index === 0 || undefined}
+                        disabled={isFirstLocked(index)}
+                        readOnly={isFirstLocked(index)}
+                        aria-readonly={isFirstLocked(index) || undefined}
                         className={
-                          index === 0
+                          isFirstLocked(index)
                             ? 'h-12 rounded-lg border-input bg-muted px-4 text-base font-semibold text-muted-foreground disabled:opacity-100'
                             : 'h-12 rounded-lg border-input bg-background px-4 text-base'
                         }
@@ -206,7 +229,14 @@ export function SurveyForm({
                         autoComplete={index === 0 ? 'family-name' : 'off'}
                         maxLength={40}
                         required
-                        className="h-12 rounded-lg border-input bg-background px-4 text-base"
+                        disabled={isLastLocked(index)}
+                        readOnly={isLastLocked(index)}
+                        aria-readonly={isLastLocked(index) || undefined}
+                        className={
+                          isLastLocked(index)
+                            ? 'h-12 rounded-lg border-input bg-muted px-4 text-base font-semibold text-muted-foreground disabled:opacity-100'
+                            : 'h-12 rounded-lg border-input bg-background px-4 text-base'
+                        }
                       />
                     </div>
                   </div>

@@ -6,6 +6,8 @@ import { MIN_SELECTED_STATIONS } from '@/lib/experiments'
 import { DEVICE_COOKIE_NAME } from '@/lib/device'
 import { rateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/request'
+import { normalizePersonName, validateGroupMembers } from '@/lib/group-members'
+import { createSurveyMembersToken, SURVEY_MEMBERS_COOKIE, surveyMembersCookieOptions } from '@/lib/survey-members'
 
 export const runtime = 'nodejs'
 
@@ -25,11 +27,14 @@ export async function POST(request: Request) {
 
   let body: {
     displayName?: unknown
+    lastName?: unknown
+    groupMembers?: unknown
     requestedStationSlug?: unknown
     selectedStationSlugs?: unknown
     groupSize?: unknown
   }
 
+  // Il gruppo viene validato dopo: prima servono nome e cognome della prima persona.
   try {
     const parsedBody: unknown = await request.json()
     if (typeof parsedBody !== 'object' || parsedBody === null || Array.isArray(parsedBody)) {
@@ -80,12 +85,66 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Il gruppo può avere da una a sei persone.' }, { status: 400 })
   }
 
+  // Nome e cognome di ogni persona del gruppo.
+  // La prima persona usa displayName e lastName; le altre arrivano da groupMembers.
+  const leaderLastName = normalizePersonName(body.lastName)
+  if (leaderLastName && (leaderLastName.length > 40 || !NAME_PATTERN.test(leaderLastName))) {
+    return NextResponse.json(
+      { error: 'Inserisci un cognome valido, usando solo lettere, spazi, apostrofi o trattini.' },
+      { status: 400 },
+    )
+  }
+
+  let groupMembers: ReturnType<typeof validateGroupMembers> = null
+  if (Array.isArray(body.groupMembers)) {
+    if (body.groupMembers.length !== groupSize) {
+      return NextResponse.json(
+        { error: 'Inserisci nome e cognome di tutte le persone del gruppo.' },
+        { status: 400 },
+      )
+    }
+    const mapped = body.groupMembers.map((raw, index) => {
+      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return raw
+      const person = raw as Record<string, unknown>
+      return {
+        firstName: index === 0 ? displayName : person.firstName,
+        lastName: index === 0 ? leaderLastName : person.lastName,
+      }
+    })
+    groupMembers = validateGroupMembers(mapped, groupSize)
+    if (!groupMembers) {
+      return NextResponse.json(
+        { error: 'Inserisci nome e cognome di tutte le persone del gruppo.' },
+        { status: 400 },
+      )
+    }
+  } else if (leaderLastName) {
+    // Vecchio client: solo prima persona, senza elenco completo.
+    groupMembers = [{ firstName: displayName, lastName: leaderLastName }]
+    // Riempi le altre posizioni con vuoti: il sondaggio li chiede all'utente.
+    for (let index = 1; index < groupSize; index += 1) {
+      groupMembers.push({ firstName: '', lastName: '' })
+    }
+  } else {
+    groupMembers = null
+  }
+
+  const leader = groupMembers?.[0]
+  const ticketName = leader && leader.lastName ? `${leader.firstName} ${leader.lastName}` : displayName
+
   const jar = await cookies()
   const deviceId = jar.get(DEVICE_COOKIE_NAME)?.value ?? randomUUID()
 
   try {
-    const assignment = await createAssignment(displayName, selectedStationSlugs, groupSize, deviceId)
+    const assignment = await createAssignment(ticketName, selectedStationSlugs, groupSize, deviceId, groupMembers ?? undefined)
     const response = NextResponse.json({ id: assignment.id }, { status: assignment.existing ? 200 : 201 })
+    if (assignment.groupMembers && assignment.groupMembers.length === groupSize) {
+      response.cookies.set(
+        SURVEY_MEMBERS_COOKIE,
+        createSurveyMembersToken(assignment.id, assignment.groupMembers),
+        surveyMembersCookieOptions(),
+      )
+    }
     response.cookies.set(DEVICE_COOKIE_NAME, deviceId, {
       httpOnly: true,
       sameSite: 'lax',

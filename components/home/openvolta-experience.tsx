@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { finalStopExperiment, isMandatorySlug, MIN_SELECTED_STATIONS } from '@/lib/experiments'
 import type { StationAvailability } from '@/lib/open-day-types'
+import { capitalizePersonName, normalizePersonName } from '@/lib/group-members'
 
 type Stage = 'welcome' | 'map'
 
@@ -31,8 +32,9 @@ export function OpenVoltaExperience({
   const router = useRouter()
   const [stage, setStage] = useState<Stage>('welcome')
   const [displayName, setDisplayName] = useState('')
+  const [lastName, setLastName] = useState('')
   const [groupSize, setGroupSize] = useState(1)
-  const [names, setNames] = useState<string[]>([])
+  const [otherPeople, setOtherPeople] = useState<{ firstName: string; lastName: string }[]>([])
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -63,25 +65,28 @@ export function OpenVoltaExperience({
   const routeIsAvailable = selectedStations.length >= MIN_SELECTED_STATIONS
     && selectedStations.every((station) => station.remaining >= groupSize)
 
-  const extraNames = useMemo(
-    () => Array.from({ length: Math.max(groupSize - 1, 0) }, (_, index) => (names[index] ?? '').trim()),
-    [groupSize, names],
+  const otherMembers = useMemo(
+    () => Array.from({ length: Math.max(groupSize - 1, 0) }, (_, index) => ({
+      firstName: (otherPeople[index]?.firstName ?? '').trim(),
+      lastName: (otherPeople[index]?.lastName ?? '').trim(),
+    })),
+    [groupSize, otherPeople],
   )
 
-  const missingExtraNames = extraNames.filter((name) => name.length === 0).length
-  const canEnterMap = displayName.trim().length > 0 && missingExtraNames === 0
+  const missingOtherData = otherMembers.filter((person) => person.firstName.length === 0 || person.lastName.length === 0).length
+  const canEnterMap = displayName.trim().length > 0 && lastName.trim().length > 0 && missingOtherData === 0
 
   function changeGroupSize(nextSize: number) {
     setGroupSize(nextSize)
-    // Tieni solo i nomi aggiuntivi che rientrano ancora nella nuova dimensione.
-    setNames((current) => (current.length > nextSize - 1 ? current.slice(0, nextSize - 1) : current))
+    // Tieni solo le altre persone che rientrano ancora nella nuova dimensione.
+    setOtherPeople((current) => (current.length > nextSize - 1 ? current.slice(0, nextSize - 1) : current))
   }
 
-  function setExtraName(index: number, value: string) {
-    const normalized = value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value
-    setNames((current) => {
+  function setOtherPerson(index: number, field: 'firstName' | 'lastName', value: string) {
+    setOtherPeople((current) => {
       const next = [...current]
-      next[index] = normalized
+      const person = next[index] ?? { firstName: '', lastName: '' }
+      next[index] = { ...person, [field]: capitalizePersonName(value) }
       return next
     })
   }
@@ -89,9 +94,9 @@ export function OpenVoltaExperience({
   function enterMap() {
     if (!canEnterMap) {
       setError(
-        displayName.trim().length === 0
-          ? 'Scrivi il tuo nome per continuare.'
-          : 'Scrivi il nome di tutte le persone del gruppo per continuare.',
+        displayName.trim().length === 0 || lastName.trim().length === 0
+          ? 'Scrivi il tuo nome e cognome per continuare.'
+          : 'Scrivi nome e cognome di tutte le persone del gruppo per continuare.',
       )
       return
     }
@@ -121,6 +126,14 @@ export function OpenVoltaExperience({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           displayName: displayName.trim(),
+          lastName: normalizePersonName(lastName),
+          groupMembers: [
+            { firstName: displayName.trim(), lastName: normalizePersonName(lastName) },
+            ...otherMembers.map((person) => ({
+              firstName: person.firstName,
+              lastName: normalizePersonName(person.lastName),
+            })),
+          ],
           groupSize,
           selectedStationSlugs: route,
         }),
@@ -188,36 +201,63 @@ export function OpenVoltaExperience({
                   }}
                 >
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="participant-name" className="text-base font-bold">Come ti chiami?</Label>
-                    <Input
-                      id="participant-name"
-                      value={displayName}
-                      onChange={(event) => {
-                        const value = event.target.value
-                        setDisplayName(value.length > 0 ? value.charAt(0).toUpperCase() + value.slice(1) : value)
-                      }}
-                      placeholder="Il tuo nome"
-                      autoComplete="given-name"
-                      inputMode="text"
-                      maxLength={40}
-                      className="h-12 rounded-lg border-input bg-card px-4 text-base"
-                    />
-                    <p className="text-sm text-muted-foreground">Non serve un account.</p>
-                  </div>
-
-                  {groupSize > 1 && (
-                    <div className="flex flex-col gap-2">
-                      <span className="text-base font-bold">Nomi delle altre persone</span>
-                      <p className="text-sm text-muted-foreground">Servono al tutor per riconoscervi.</p>
-                      {Array.from({ length: groupSize - 1 }, (_, index) => (
+                    <span className="text-base font-bold">Come ti chiami?</span>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="participant-name">Nome</Label>
                         <Input
-                          key={index}
-                          value={names[index] ?? ''}
-                          onChange={(event) => setExtraName(index, event.target.value)}
-                          placeholder={`Nome persona ${index + 2}`}
+                          id="participant-name"
+                          value={displayName}
+                          onChange={(event) => setDisplayName(capitalizePersonName(event.target.value))}
+                          placeholder="Il tuo nome"
+                          autoComplete="given-name"
+                          inputMode="text"
                           maxLength={40}
                           className="h-12 rounded-lg border-input bg-card px-4 text-base"
                         />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <Label htmlFor="participant-lastname">Cognome</Label>
+                        <Input
+                          id="participant-lastname"
+                          value={lastName}
+                          onChange={(event) => setLastName(capitalizePersonName(event.target.value))}
+                          placeholder="Il tuo cognome"
+                          autoComplete="family-name"
+                          inputMode="text"
+                          maxLength={40}
+                          className="h-12 rounded-lg border-input bg-card px-4 text-base"
+                        />
+                      </div>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Se il cognome ha più parti o un apostrofo scrivi tutto, per esempio: Di Crescenzo, D’Ettore. Non serve un account.
+                    </p>
+                  </div>
+
+                  {groupSize > 1 && (
+                    <div className="flex flex-col gap-3">
+                      <span className="text-base font-bold">Nome e cognome delle altre persone</span>
+                      <p className="text-sm text-muted-foreground">Servono al tutor per riconoscervi. Nel sondaggio li ritroverete già scritti.</p>
+                      {Array.from({ length: groupSize - 1 }, (_, index) => (
+                        <div key={index} className="grid gap-3 sm:grid-cols-2">
+                          <Input
+                            value={otherPeople[index]?.firstName ?? ''}
+                            onChange={(event) => setOtherPerson(index, 'firstName', event.target.value)}
+                            placeholder={`Nome persona ${index + 2}`}
+                            aria-label={`Nome persona ${index + 2}`}
+                            maxLength={40}
+                            className="h-12 rounded-lg border-input bg-card px-4 text-base"
+                          />
+                          <Input
+                            value={otherPeople[index]?.lastName ?? ''}
+                            onChange={(event) => setOtherPerson(index, 'lastName', event.target.value)}
+                            placeholder={`Cognome persona ${index + 2}`}
+                            aria-label={`Cognome persona ${index + 2}`}
+                            maxLength={40}
+                            className="h-12 rounded-lg border-input bg-card px-4 text-base"
+                          />
+                        </div>
                       ))}
                     </div>
                   )}
